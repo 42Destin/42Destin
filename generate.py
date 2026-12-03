@@ -263,8 +263,9 @@ def terminal():
     line += 1
     t += 0.5
     t = command(line, "cat skills.txt", t); line += 1
-    skills = [("binary exploitation", 92, GREEN), ("malware analysis", 86, CYAN),
-              ("reverse engineering", 88, "#b388ff"), ("rust", 74, "#ff9e3d"), ("terry frame data", 100, PINK)]
+    skills = [("binary exploitation", 92, GREEN), ("reverse engineering", 88, CYAN),
+              ("malware analysis", 86, "#b388ff"), ("shellcoding x86-64", 81, "#ff9e3d"),
+              ("kernel exploitation", 67, PINK), ("rust / low-level dev", 78, "#ffe66d")]
     bx, bw = X0 + 24 * CW, 300
     for name, pct, col in skills:
         y = y_of(line)
