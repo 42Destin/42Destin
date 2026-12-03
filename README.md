@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/terminal-v3.svg" width="100%" alt="whoami: student, security researcher, SSBU top Terry main"/>
+<img src="assets/eye.svg" width="100%" alt="omniscient eye scanning 42destin: binary exploitation, reverse engineering, malware analysis"/>
 
 <br/>
 
