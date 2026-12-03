@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" width="100%" alt="42Destin — binary exploitation, malware research, rust, root-me"/>
 
-<img src="assets/terminal-v2.svg" width="100%" alt="whoami: student, security researcher, SSBU top Terry main"/>
+<img src="assets/terminal-v3.svg" width="100%" alt="whoami: student, security researcher, SSBU top Terry main"/>
 
 <br/>
 

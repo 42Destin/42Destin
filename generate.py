@@ -238,7 +238,7 @@ def terminal():
     t = command(line, "cat skills.txt", t); line += 1
     skills = [("binary exploitation", 92, GREEN), ("reverse engineering", 88, CYAN),
               ("malware analysis", 86, "#b388ff"), ("shellcoding x86-64", 81, "#ff9e3d"),
-              ("kernel exploitation", 67, PINK), ("rust / low-level dev", 78, "#ffe66d")]
+              ("kernel exploitation", 67, PINK), ("privilege escalation", 83, "#ffe66d")]
     bx, bw = X0 + 24 * CW, 300
     for name, pct, col in skills:
         y = y_of(line)
@@ -359,6 +359,6 @@ def footer():
 """
 
 
-for name, fn in [("banner", banner), ("terminal-v2", terminal), ("footer", footer)]:
+for name, fn in [("banner", banner), ("terminal-v3", terminal), ("footer", footer)]:
     (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
     print("wrote", OUT / f"{name}.svg")
