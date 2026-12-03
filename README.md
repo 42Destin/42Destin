@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/eye.svg" width="100%" alt="omniscient eye scanning 42destin: binary exploitation, reverse engineering, malware analysis"/>
+<img src="assets/eye.svg" width="100%" alt="surveillance feed analyzing 42destin: binary exploitation, reverse engineering, malware analysis, network forensics"/>
 
 <br/>
 
