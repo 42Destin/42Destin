@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""Generates the animated SVGs of the GitHub profile README.
-
-Everything is pure SVG + CSS/SMIL (no JS, no external service), so GitHub renders
-it directly. Run: python3 generate.py  -> writes assets/*.svg
-"""
 import html
 import random
 from pathlib import Path
@@ -15,8 +10,6 @@ random.seed(0x42)
 GREEN, CYAN, PINK, DIM, FG, BG = "#00ff9c", "#00d4ff", "#ff2a6d", "#8b949e", "#c9d1d9", "#0a0e14"
 MONO = "'JetBrains Mono','Fira Code',Consolas,'DejaVu Sans Mono',Menlo,monospace"
 esc = html.escape
-
-# --------------------------------------------------------------------- logo ---
 FONT = {
     "4": ["██╗  ██╗", "██║  ██║", "███████║", "╚════██║", "     ██║", "     ╚═╝"],
     "2": ["██████╗ ", "╚════██╗", " █████╔╝", "██╔═══╝ ", "███████╗", "╚══════╝"],
@@ -40,13 +33,12 @@ def ascii_rows(word):
 
 
 def logo_paths(rows, cw, chh, t):
-    """ASCII art -> vector paths (font independent): blocks + 'shadow' strokes."""
     blocks, shadow = [], []
     for r, row in enumerate(rows):
         y = r * chh
         c = 0
         while c < len(row):
-            if row[c] == "█":  # merge runs of full blocks
+            if row[c] == "█":
                 s = c
                 while c < len(row) and row[c] == "█":
                     c += 1
@@ -55,10 +47,10 @@ def logo_paths(rows, cw, chh, t):
             ch = row[c]
             x = c * cw
             mx, my = x + cw / 2, y + chh / 2
-            hl = f"M{x} {my-t/2:g}h{mx-x+t/2:g}v{t}h-{mx-x+t/2:g}z"            # left half
-            hr = f"M{mx-t/2:g} {my-t/2:g}h{x+cw-mx+t/2:g}v{t}h-{x+cw-mx+t/2:g}z"  # right half
-            vt = f"M{mx-t/2:g} {y}h{t}v{chh/2+t/2:g}h-{t}z"                    # top half
-            vb = f"M{mx-t/2:g} {my-t/2:g}h{t}v{chh/2+t/2:g}h-{t}z"              # bottom half
+            hl = f"M{x} {my-t/2:g}h{mx-x+t/2:g}v{t}h-{mx-x+t/2:g}z"
+            hr = f"M{mx-t/2:g} {my-t/2:g}h{x+cw-mx+t/2:g}v{t}h-{x+cw-mx+t/2:g}z"
+            vt = f"M{mx-t/2:g} {y}h{t}v{chh/2+t/2:g}h-{t}z"
+            vb = f"M{mx-t/2:g} {my-t/2:g}h{t}v{chh/2+t/2:g}h-{t}z"
             shadow += {
                 "═": [f"M{x} {my-t/2:g}h{cw}v{t}h-{cw}z"],
                 "║": [f"M{mx-t/2:g} {y}h{t}v{chh}h-{t}z"],
@@ -66,9 +58,6 @@ def logo_paths(rows, cw, chh, t):
             }.get(ch, [])
             c += 1
     return "".join(blocks), "".join(shadow)
-
-
-# ------------------------------------------------------------------- banner ---
 def banner():
     W, H = 960, 360
     cw, chh = 12, 20
@@ -76,8 +65,6 @@ def banner():
     lw, lh = len(rows[0]) * cw, 6 * chh
     ox, oy = (W - lw) // 2, 92
     blk, shd = logo_paths(rows, cw, chh, 2.6)
-
-    # matrix rain
     glyphs = "0123456789ABCDEF<>/\\{}[]#$%&*+=|;:"
     rain = []
     for i, x in enumerate(range(14, W, 23)):
@@ -145,8 +132,6 @@ def banner():
   <g>{''.join(rain)}</g>
   <rect width="{W}" height="{H}" fill="url(#vig)"/>
   <rect class="beam" width="{W}" height="120" fill="url(#beam)" opacity=".5"/>
-
-  <!-- HUD -->
   <g font-size="12" fill="{DIM}">
     <text x="28" y="34" letter-spacing="2">[ SYS://42DESTIN ]  <tspan fill="{GREEN}">SECURE_SHELL</tspan></text>
     <circle class="live" cx="{W-104}" cy="30" r="4" fill="{PINK}"/>
@@ -156,8 +141,6 @@ def banner():
   <g class="corner" stroke="{GREEN}" stroke-width="2" fill="none" opacity=".8">
     <path d="M{ox-26} {oy+4}v-24h24M{ox+lw+26} {oy+4}v-24h-24M{ox-26} {oy+lh-4}v24h24M{ox+lw+26} {oy+lh-4}v24h-24"/>
   </g>
-
-  <!-- logo -->
   <g transform="translate({ox} {oy})">
     <g class="on">
       <use href="#shd" xlink:href="#shd" fill="#1d7a5c"/>
@@ -169,8 +152,6 @@ def banner():
     <g clip-path="url(#t2)"><g class="tear b"><rect y="58" width="{lw}" height="9" fill="{BG}"/><use href="#blk" xlink:href="#blk" fill="{PINK}"/></g></g>
     <g clip-path="url(#t3)"><g class="tear c"><rect y="88" width="{lw}" height="16" fill="{BG}"/><use href="#blk" xlink:href="#blk" fill="{CYAN}"/></g></g>
   </g>
-
-  <!-- typed subtitle -->
   <rect x="40" y="{sy-22}" width="{W-80}" height="34" fill="#0d1117" opacity=".92"/>
   <line x1="40" x2="{W-40}" y1="{sy-22}" y2="{sy-22}" stroke="{GREEN}" stroke-opacity=".25"/>
   <line x1="40" x2="{W-40}" y1="{sy+12}" y2="{sy+12}" stroke="{GREEN}" stroke-opacity=".25"/>
@@ -179,17 +160,12 @@ def banner():
     <rect x="{sx}" y="{sy-20}" width="{sw+12}" height="30" fill="#0d1117"/>
     <rect class="blink" x="{sx+1}" y="{sy-15}" width="9" height="19" fill="{GREEN}"/>
   </g></g>
-
-  <!-- bottom ticker -->
   <g font-size="11" fill="{GREEN}" opacity=".35"><text class="hex" x="28" y="{H-24}">{hexs} {hexs}</text></g>
   <rect width="{W}" height="{H}" fill="url(#scan)"/>
 </g>
 <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="16" fill="none" stroke="{GREEN}" stroke-opacity=".35"/>
 </svg>
 """
-
-
-# ----------------------------------------------------------------- terminal ---
 def terminal():
     W = 960
     CW, LH, X0, Y0 = 9, 25, 30, 82
@@ -201,13 +177,12 @@ def terminal():
         return f"e{n_id[0]}"
 
     def txt(x, y, s, fill, extra=""):
-        # browsers drop leading/trailing spaces: shift x instead, size the visible part
         x += (len(s) - len(s.lstrip())) * CW
         s = s.strip()
         return (f'<text x="{x}" y="{y}" fill="{fill}" textLength="{len(s)*CW}" '
                 f'lengthAdjust="spacing"{extra}>{esc(s)}</text>')
 
-    events = []  # (kind, ...)
+    events = []
 
     t = 0.6
     line = 0
@@ -244,8 +219,6 @@ def terminal():
         els.append(f'<g class="{i}"><rect x="{x}" y="{y-18}" width="{n*CW+CW}" height="{LH}" fill="{BG}"/>'
                    f'<g class="{c}"><rect class="blink" x="{x+1}" y="{y-15}" width="{CW}" height="19" fill="{GREEN}"/></g></g>')
         return tstart + dur + 0.45
-
-    # ---- script ----
     t = command(line, "./connect --target 42destin --stealth", t); line += 1
     for label, delay in [("handshake", 0.25), ("bypassing firewall", 0.45), ("decrypting profile", 0.45)]:
         dots = "." * (26 - len(label))
@@ -286,7 +259,7 @@ def terminal():
     appear(t, txt(X0, y, "[~] ", "#ff9e3d") + txt(X0 + 4 * CW, y, "injecting payload", DIM)
            + f'<rect x="{X0+23*CW}" y="{y-12}" width="{pw}" height="12" fill="#161b22" stroke="#30363d"/>'
            + f'<g transform="translate({X0+23*CW} {y-12})"><rect class="{f}" width="{pw}" height="12" fill="url(#stripe)"/></g>')
-    for k in range(11):  # percentage counter
+    for k in range(11):
         c = nid()
         t0 = t + 0.1 + 2.2 * k / 10
         t1 = t + 0.1 + 2.2 * (k + 1) / 10 if k < 10 else None
@@ -303,7 +276,7 @@ def terminal():
                f'<rect class="blink" x="{X0 + 43 * CW + 2}" y="{y-15}" width="{CW}" height="19" fill="{GREEN}"/></g>')
     line += 1
 
-    T = t + 5.5  # hold the final screen, then loop
+    T = t + 5.5
     H = Y0 + line * LH + 6
 
     def p(x):
@@ -361,13 +334,10 @@ def terminal():
 <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="#30363d"/>
 </svg>
 """
-
-
-# ------------------------------------------------------------------- footer ---
 def footer():
     W, H = 960, 90
     pts, x = [], 0
-    while x <= W:  # heartbeat-like trace
+    while x <= W:
         mid = H / 2 - 6
         if x % 240 == 120:
             pts += [f"{x} {mid}", f"{x+8} {mid-26}", f"{x+16} {mid+22}", f"{x+24} {mid-8}", f"{x+30} {mid}"]
