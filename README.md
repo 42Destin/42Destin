@@ -15,6 +15,7 @@
 <a href="https://www.felixcloutier.com/x86/"><img src="https://img.shields.io/badge/x86--64_ASM-0a0e14?style=for-the-badge&logo=intel&logoColor=00ff9c"/></a>
 <a href="https://www.gnu.org/software/bash/"><img src="https://img.shields.io/badge/Bash-0a0e14?style=for-the-badge&logo=gnubash&logoColor=00ff9c"/></a>
 <details><summary><sub><code>▸ click to run</code></sub></summary>
+<div align="left">
 
 ```bash
 $ cat stack.txt
@@ -25,6 +26,7 @@ asm     → shellcode, reading disassembly
 bash    → glue for everything
 ```
 
+</div>
 </details>
 
 <sub><code>// recon & network</code></sub><br/>
@@ -34,6 +36,7 @@ bash    → glue for everything
 <a href="https://github.com/ffuf/ffuf"><img src="https://img.shields.io/badge/ffuf-0a0e14?style=for-the-badge&logo=go&logoColor=00d4ff"/></a>
 <a href="https://scapy.net"><img src="https://img.shields.io/badge/Scapy-0a0e14?style=for-the-badge&logo=python&logoColor=00d4ff"/></a>
 <details><summary><sub><code>▸ click to run</code></sub></summary>
+<div align="left">
 
 ```console
 $ nmap -sC -sV -p- -T4 10.10.13.37
@@ -47,6 +50,7 @@ admin          [Status: 302]
 backup         [Status: 200]
 ```
 
+</div>
 </details>
 
 <sub><code>// exploitation</code></sub><br/>
@@ -56,6 +60,7 @@ backup         [Status: 200]
 <a href="https://github.com/JonathanSalwan/ROPgadget"><img src="https://img.shields.io/badge/ROPgadget-0a0e14?style=for-the-badge&logo=databricks&logoColor=ff2a6d"/></a>
 <a href="https://github.com/david942j/one_gadget"><img src="https://img.shields.io/badge/one__gadget-0a0e14?style=for-the-badge&logo=ruby&logoColor=ff2a6d"/></a>
 <details><summary><sub><code>▸ click to run</code></sub></summary>
+<div align="left">
 
 ```python
 from pwn import *
@@ -73,6 +78,7 @@ log.success(f'libc leak @ {hex(leak)}')
 io.interactive()  # 🐚
 ```
 
+</div>
 </details>
 
 <sub><code>// reverse engineering</code></sub><br/>
@@ -84,6 +90,7 @@ io.interactive()  # 🐚
 <a href="https://frida.re"><img src="https://img.shields.io/badge/Frida-0a0e14?style=for-the-badge&logo=frida&logoColor=b388ff"/></a>
 <a href="https://angr.io"><img src="https://img.shields.io/badge/angr-0a0e14?style=for-the-badge&logo=python&logoColor=b388ff"/></a>
 <details><summary><sub><code>▸ click to run</code></sub></summary>
+<div align="left">
 
 ```console
 $ r2 -A ./crackme
@@ -96,6 +103,7 @@ $ r2 -A ./crackme
 // patch jne → nop nop  =>  flag{...}
 ```
 
+</div>
 </details>
 
 <sub><code>// malware & forensics</code></sub><br/>
@@ -105,6 +113,7 @@ $ r2 -A ./crackme
 <a href="https://gchq.github.io/CyberChef/"><img src="https://img.shields.io/badge/CyberChef-0a0e14?style=for-the-badge&logo=codechef&logoColor=ff9e3d"/></a>
 <a href="https://hashcat.net/hashcat/"><img src="https://img.shields.io/badge/Hashcat-0a0e14?style=for-the-badge&logo=hackaday&logoColor=ff9e3d"/></a>
 <details><summary><sub><code>▸ click to run</code></sub></summary>
+<div align="left">
 
 ```yara
 rule Suspicious_Loader {
@@ -119,6 +128,7 @@ rule Suspicious_Loader {
 $ vol -f memdump.raw windows.malfind
 ```
 
+</div>
 </details>
 
 <sub><code>// playground</code></sub><br/>
@@ -127,6 +137,7 @@ $ vol -f memdump.raw windows.malfind
 <a href="https://www.docker.com"><img src="https://img.shields.io/badge/Docker-0a0e14?style=for-the-badge&logo=docker&logoColor=00ff9c"/></a>
 <a href="https://www.qemu.org"><img src="https://img.shields.io/badge/QEMU-0a0e14?style=for-the-badge&logo=qemu&logoColor=00ff9c"/></a>
 <details><summary><sub><code>▸ click to run</code></sub></summary>
+<div align="left">
 
 ```console
 $ docker run --rm -it --cap-add=SYS_PTRACE ctf-box
@@ -136,6 +147,7 @@ $ gdb vmlinux -ex 'target remote :1234'
 [root-me] challenges solved ++
 ```
 
+</div>
 </details>
 
 ### `> projects`
