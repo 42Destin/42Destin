@@ -389,6 +389,6 @@ def footer():
 """
 
 
-for name, fn in [("banner", banner), ("terminal", terminal), ("footer", footer)]:
+for name, fn in [("banner", banner), ("terminal-v2", terminal), ("footer", footer)]:
     (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
     print("wrote", OUT / f"{name}.svg")
