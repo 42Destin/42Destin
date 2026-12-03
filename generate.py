@@ -253,7 +253,7 @@ LOGOS = {
     "YARA": "virustotal", "Volatility": "python", "Sysinternals": "windows", "CyberChef": "codechef", "Hashcat": "hackaday",
     "Kali Linux": "kalilinux", "Root-Me": "hackthebox", "Docker": "docker", "QEMU": "qemu",
 }
-REPO = "https://github.com/42Destin/42Destin/blob/main/assets/tools"
+REPO = "https://raw.githubusercontent.com/42Destin/42Destin/main/assets/tools"
 
 
 def slug(n):
