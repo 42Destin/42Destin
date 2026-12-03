@@ -45,17 +45,6 @@
 </details>
 
 
-### `> projects`
-
-<sub><code>// small tools, built for labs & CTFs</code></sub><br/>
-<a href="https://github.com/42Destin/portscan-rs"><img src="https://img.shields.io/badge/portscan--rs-TCP_port_scanner-0a0e14?style=for-the-badge&logo=rust&logoColor=00d4ff&labelColor=161b22&color=0a0e14"/></a>
-<a href="https://github.com/42Destin/elfpeek"><img src="https://img.shields.io/badge/elfpeek-ELF_mitigations_checker-0a0e14?style=for-the-badge&logo=rust&logoColor=ff2a6d&labelColor=161b22&color=0a0e14"/></a><br/>
-<a href="https://github.com/42Destin/xorcrack"><img src="https://img.shields.io/badge/xorcrack-XOR_key_recovery-0a0e14?style=for-the-badge&logo=python&logoColor=b388ff&labelColor=161b22&color=0a0e14"/></a>
-<a href="https://github.com/42Destin/ioc-hunter"><img src="https://img.shields.io/badge/ioc--hunter-malware_IOC_extractor-0a0e14?style=for-the-badge&logo=python&logoColor=ff9e3d&labelColor=161b22&color=0a0e14"/></a><br/>
-<a href="https://github.com/42Destin/kazuyabot"><img src="https://img.shields.io/badge/kazuyabot-written_in_Rust-0a0e14?style=for-the-badge&logo=rust&logoColor=ff9e3d&labelColor=161b22&color=0a0e14"/></a>
-
-<br/><br/>
-
 <img src="assets/footer.svg" width="100%" alt="connection closed"/>
 
 </div>
