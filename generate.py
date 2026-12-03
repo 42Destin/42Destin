@@ -359,6 +359,155 @@ def footer():
 """
 
 
-for name, fn in [("banner", banner), ("terminal-v3", terminal), ("footer", footer)]:
+ARSENAL = [
+    ("languages", GREEN, [
+        ("Rust", ["fast, memory-safe offensive tooling", "FFI with C & raw syscalls", "CLI tools with clap / tokio"]),
+        ("C", ["memory corruption & UB from the inside", "PoCs and small exploits", "ELF internals & Linux syscalls"]),
+        ("Python", ["exploit scripts with pwntools", "recon & parsing automation", "quick decoders for crypto challs"]),
+        ("x86-64 ASM", ["read disassembly fluently", "position-independent shellcode", "calling conventions & stack frames"]),
+        ("Bash", ["one-liners & pipelines", "automated enum scripts", "Linux privesc enumeration"])]),
+    ("recon", CYAN, [
+        ("Nmap", ["full TCP/UDP port scans", "service & version detection", "NSE scripts for enumeration"]),
+        ("Wireshark", ["follow TCP/HTTP streams", "extract files & creds from pcaps", "custom display filters"]),
+        ("Burp Suite", ["intercept & tamper requests", "Repeater / Intruder fuzzing", "hunt IDOR, SQLi, XSS"]),
+        ("ffuf", ["directory & vhost bruteforce", "parameter fuzzing", "filter noise by size / status"]),
+        ("Scapy", ["craft custom packets", "sniff & dissect traffic", "script network challenges"])]),
+    ("exploit", PINK, [
+        ("Metasploit", ["search & run modules", "handle meterpreter sessions", "payloads with msfvenom"]),
+        ("pwntools", ["local / remote exploit templates", "ROP chains & libc leaks", "format string exploitation"]),
+        ("pwndbg", ["inspect heap & stack", "trace crashes to the root cause", "find offsets with cyclic"]),
+        ("ROPgadget", ["find gadgets in any binary", "ROP chains to bypass NX", "ret2libc / ret2syscall"]),
+        ("one_gadget", ["find execve gadgets in libc", "one-shot shell after a leak", "satisfy gadget constraints"])]),
+    ("reverse", "#b388ff", [
+        ("Ghidra", ["decompile & rename functions", "recover structs & types", "solve crackmes"]),
+        ("IDA Pro", ["static analysis of PE / ELF", "xrefs & graph view", "spot crypto constants"]),
+        ("Binary Ninja", ["read logic fast with HLIL", "scripting with the Python API", "patch binaries"]),
+        ("radare2", ["CLI disassembly & analysis", "patch jumps in place", "debug with r2 -d"]),
+        ("x64dbg", ["debug Windows binaries", "bypass anti-debug checks", "dump unpacked code"]),
+        ("Frida", ["hook functions at runtime", "trace API calls", "bypass checks in apps"]),
+        ("angr", ["symbolic execution", "auto-solve crackmes", "find paths to a target address"])]),
+    ("malware", "#ff9e3d", [
+        ("YARA", ["write detection rules", "hunt samples by strings / bytes", "triage malware families"]),
+        ("Volatility", ["analyze RAM dumps", "spot injected code with malfind", "extract processes & artifacts"]),
+        ("Sysinternals", ["Procmon to watch behavior", "Autoruns to find persistence", "Process Explorer triage"]),
+        ("CyberChef", ["peel base64 / xor layers", "deobfuscate payloads", "build reusable recipes"]),
+        ("Hashcat", ["crack hashes with wordlists & rules", "identify hash types", "mask attacks"])]),
+    ("lab", "#ffe66d", [
+        ("Kali Linux", ["daily driver for labs", "full offensive toolchain", "custom setup & scripts"]),
+        ("Root-Me", ["app-system & cracking challs", "network & forensic challs", "climbing the ranking"]),
+        ("Docker", ["isolated CTF environments", "reproduce challenge setups", "spin up vulnerable labs"]),
+        ("QEMU", ["emulate ARM / MIPS binaries", "kernel debugging with gdb", "run firmware images"])]),
+]
+
+
+def arsenal():
+    W, H = 960, 560
+    CW = 8.4
+    cx0, chip_w, chip_h, gap, row_h, gy0 = 150, 106, 26, 7, 36, 92
+    D, BOOT = 2.6, 3.2
+    tools = [(cat, col, n, sk) for cat, col, ts in ARSENAL for n, sk in ts]
+    N = len(tools)
+    T = N * D
+    els, css = [], []
+
+    def p(t):
+        return f"{min(100, max(0, t / T * 100)):.3f}%"
+
+    def window(cls, a, b):
+        css.append(f".{cls}{{animation:{cls} {T:.1f}s step-end {BOOT}s infinite both}}"
+                   f"@keyframes {cls}{{0%{{opacity:0}}{p(a)}{{opacity:1}}{p(b)}{{opacity:0}}100%{{opacity:0}}}}")
+
+    def typed(cls, a, n, d):
+        w = n * CW
+        css.append(f".{cls}{{animation:{cls} {T:.1f}s linear {BOOT}s infinite both}}"
+                   f"@keyframes {cls}{{0%{{transform:translateX(0)}}{p(a)}{{transform:translateX(0);animation-timing-function:steps({n},end)}}"
+                   f"{p(a+d)}{{transform:translateX({w:.1f}px)}}100%{{transform:translateX({w:.1f}px)}}}}")
+
+    chip_pos = {}
+    k = 0
+    for r, (cat, col, ts) in enumerate(ARSENAL):
+        y = gy0 + r * row_h
+        els.append(f'<g class="boot" style="animation-delay:{0.15 + r*0.12:.2f}s">'
+                   f'<text x="40" y="{y+17}" fill="{col}" font-size="12" letter-spacing="1">{esc("// " + cat)}</text></g>')
+        for c, (n, _) in enumerate(ts):
+            x = cx0 + c * (chip_w + gap)
+            chip_pos[n] = (x, y)
+            els.append(f'<g class="boot" style="animation-delay:{0.4 + k*0.07:.2f}s">'
+                       f'<rect x="{x}" y="{y}" width="{chip_w}" height="{chip_h}" rx="5" fill="#0d1117" stroke="{col}" stroke-opacity=".45"/>'
+                       f'<text x="{x+chip_w/2}" y="{y+17}" text-anchor="middle" fill="{col}" font-size="12" font-weight="700">{esc(n)}</text></g>')
+            k += 1
+
+    for i, (cat, col, n, sk) in enumerate(tools):
+        a, b = i * D, (i + 1) * D
+        x, y = chip_pos[n]
+        hl = f"h{i}"
+        window(hl, a, b)
+        els.append(f'<g class="{hl}"><rect x="{x-3}" y="{y-3}" width="{chip_w+6}" height="{chip_h+6}" rx="7" fill="{col}" fill-opacity=".14" stroke="{col}" stroke-width="2" filter="url(#glow)"/>'
+                   f'<text x="{x+chip_w/2}" y="{y+17}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">{esc(n)}</text></g>')
+
+    py = gy0 + len(ARSENAL) * row_h + 22
+    els.append(f'<g class="boot" style="animation-delay:2.6s">'
+               f'<rect x="30" y="{py}" width="{W-60}" height="{H-py-30}" rx="10" fill="#0d1117" stroke="#30363d"/>'
+               f'<text x="52" y="{py+28}" fill="{DIM}" font-size="12" letter-spacing="2">INSPECTING MODULE</text>'
+               f'<line x1="52" x2="{W-52}" y1="{py+40}" y2="{py+40}" stroke="#30363d"/></g>')
+
+    for i, (cat, col, n, sk) in enumerate(tools):
+        a = i * D
+        g = f"w{i}"
+        window(g, a, a + D)
+        inner = [f'<text x="{W-52}" y="{py+28}" text-anchor="end" fill="{DIM}" font-size="12" letter-spacing="2">[{i+1:02}/{N}]</text>',
+                 f'<text x="52" y="{py+108}" fill="{col}" font-size="36" font-weight="800" filter="url(#glow)">{esc(n)}</text>',
+                 f'<text x="54" y="{py+138}" fill="{DIM}" font-size="12" letter-spacing="2">{esc("// " + cat)}</text>']
+        for j, s in enumerate(sk):
+            ly = py + 82 + j * 34
+            lx = 430
+            t0, n_ch = a + 0.25 + j * 0.55, len(s)
+            ov = f"o{i}_{j}"
+            typed(ov, t0, n_ch, n_ch * 0.012 + 0.25)
+            inner.append(f'<text x="{lx}" y="{ly}" fill="{col}" font-size="14" font-weight="700">&gt;</text>'
+                         f'<text x="{lx+20}" y="{ly}" fill="{FG}" font-size="14" textLength="{n_ch*CW:.1f}" lengthAdjust="spacing">{esc(s)}</text>'
+                         f'<g clip-path="url(#panel)"><g class="{ov}"><rect x="{lx+18}" y="{ly-16}" width="{n_ch*CW+14:.1f}" height="22" fill="#0d1117"/>'
+                         + (f'<rect class="blink" x="{lx+19}" y="{ly-13}" width="8" height="16" fill="{col}"/>' if j == len(sk) - 1 else '')
+                         + '</g></g>')
+        inner.append(f'<rect x="52" y="{py+176}" width="{W-104}" height="3" fill="#161b22"/>'
+                     f'<rect class="tick{i}" x="52" y="{py+176}" width="{W-104}" height="3" fill="{col}"/>')
+        css.append(f".tick{i}{{transform-box:fill-box;transform-origin:left;animation:tick{i} {T:.1f}s linear {BOOT}s infinite both}}"
+                   f"@keyframes tick{i}{{0%{{transform:scaleX(0)}}{p(a)}{{transform:scaleX(0)}}{p(a+D)}{{transform:scaleX(1)}}100%{{transform:scaleX(1)}}}}")
+        els.append(f'<g class="{g}">{"".join(inner)}</g>')
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{MONO}" xml:space="preserve" style="white-space:pre">
+<defs>
+  <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".25"/></pattern>
+  <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="{GREEN}" stop-opacity="0"/><stop offset="1" stop-color="{GREEN}" stop-opacity=".35"/></linearGradient>
+  <clipPath id="frame"><rect width="{W}" height="{H}" rx="14"/></clipPath>
+  <clipPath id="panel"><rect x="31" y="{py}" width="{W-62}" height="{H-py-30}"/></clipPath>
+</defs>
+<style>
+  .boot{{animation:boot .5s ease-out both}}
+  @keyframes boot{{0%{{opacity:0;transform:translateY(6px)}}30%{{opacity:1}}45%{{opacity:.2}}60%,100%{{opacity:1;transform:none}}}}
+  .sweep{{animation:sweep 2.4s ease-in-out .2s both}}
+  @keyframes sweep{{from{{transform:translateX(-200px)}}to{{transform:translateX({W}px)}}}}
+  .blink{{animation:blink 1s steps(1,end) infinite}}
+  @keyframes blink{{50%{{opacity:0}}}}
+  {''.join(css)}
+</style>
+<g clip-path="url(#frame)">
+  <rect width="{W}" height="{H}" fill="{BG}"/>
+  <rect width="{W}" height="44" fill="#161b22"/>
+  <text x="28" y="28" fill="{GREEN}" font-size="14" font-weight="700">&gt; arsenal</text>
+  <text x="128" y="28" fill="{DIM}" font-size="13">--load-all --verbose</text>
+  <circle class="blink" cx="{W-118}" cy="23" r="4" fill="{GREEN}"/>
+  <text x="{W-106}" y="28" fill="{FG}" font-size="12" letter-spacing="2">{N} MODULES</text>
+  {''.join(els)}
+  <rect class="sweep" x="0" y="44" width="200" height="{H-44}" fill="url(#beam)"/>
+  <rect width="{W}" height="{H}" fill="url(#scan)"/>
+</g>
+<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="#30363d"/>
+</svg>
+"""
+
+
+for name, fn in [("banner", banner), ("terminal-v3", terminal), ("footer", footer), ("arsenal", arsenal)]:
     (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
     print("wrote", OUT / f"{name}.svg")
