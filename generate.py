@@ -273,7 +273,7 @@ def tool_card(cat, col, name, skills, idx, total):
             f'<text x="74" y="{y}" fill="{FG}" font-size="15" textLength="{n*CW:.1f}" lengthAdjust="spacing">{esc(s)}</text>'
             f'<rect class="ty" style="--w:{n*CW+12:.1f}px;animation-duration:{n*0.012+0.15:.2f}s;animation-delay:{d0:.2f}s;animation-timing-function:steps({n},end)" '
             f'x="72" y="{y-17}" width="{n*CW+14:.1f}" height="24" fill="{BG}"/>')
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{MONO}" xml:space="preserve" style="white-space:pre">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 {W+80} {H+80}" width="100%" height="100%" font-family="{MONO}" xml:space="preserve" style="white-space:pre;background:#05070a">
 <defs>
   <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".3"/></pattern>
