@@ -10,162 +10,6 @@ random.seed(0x42)
 GREEN, CYAN, PINK, DIM, FG, BG = "#00ff9c", "#00d4ff", "#ff2a6d", "#8b949e", "#c9d1d9", "#0a0e14"
 MONO = "'JetBrains Mono','Fira Code',Consolas,'DejaVu Sans Mono',Menlo,monospace"
 esc = html.escape
-FONT = {
-    "4": ["██╗  ██╗", "██║  ██║", "███████║", "╚════██║", "     ██║", "     ╚═╝"],
-    "2": ["██████╗ ", "╚════██╗", " █████╔╝", "██╔═══╝ ", "███████╗", "╚══════╝"],
-    "D": ["██████╗ ", "██╔══██╗", "██║  ██║", "██║  ██║", "██████╔╝", "╚═════╝ "],
-    "E": ["███████╗", "██╔════╝", "█████╗  ", "██╔══╝  ", "███████╗", "╚══════╝"],
-    "S": ["███████╗", "██╔════╝", "███████╗", "╚════██║", "███████║", "╚══════╝"],
-    "T": ["████████╗", "╚══██╔══╝", "   ██║   ", "   ██║   ", "   ██║   ", "   ╚═╝   "],
-    "I": ["██╗", "██║", "██║", "██║", "██║", "╚═╝"],
-    "N": ["███╗   ██╗", "████╗  ██║", "██╔██╗ ██║", "██║╚██╗██║", "██║ ╚████║", "╚═╝  ╚═══╝"],
-}
-
-
-def ascii_rows(word):
-    rows = [""] * 6
-    for i, c in enumerate(word):
-        g = FONT[c]
-        w = max(map(len, g))
-        for r in range(6):
-            rows[r] += g[r].ljust(w) + (" " if i < len(word) - 1 else "")
-    return rows
-
-
-def logo_paths(rows, cw, chh, t):
-    blocks, shadow = [], []
-    for r, row in enumerate(rows):
-        y = r * chh
-        c = 0
-        while c < len(row):
-            if row[c] == "█":
-                s = c
-                while c < len(row) and row[c] == "█":
-                    c += 1
-                blocks.append(f"M{s*cw} {y}h{(c-s)*cw}v{chh}h-{(c-s)*cw}z")
-                continue
-            ch = row[c]
-            x = c * cw
-            mx, my = x + cw / 2, y + chh / 2
-            hl = f"M{x} {my-t/2:g}h{mx-x+t/2:g}v{t}h-{mx-x+t/2:g}z"
-            hr = f"M{mx-t/2:g} {my-t/2:g}h{x+cw-mx+t/2:g}v{t}h-{x+cw-mx+t/2:g}z"
-            vt = f"M{mx-t/2:g} {y}h{t}v{chh/2+t/2:g}h-{t}z"
-            vb = f"M{mx-t/2:g} {my-t/2:g}h{t}v{chh/2+t/2:g}h-{t}z"
-            shadow += {
-                "═": [f"M{x} {my-t/2:g}h{cw}v{t}h-{cw}z"],
-                "║": [f"M{mx-t/2:g} {y}h{t}v{chh}h-{t}z"],
-                "╗": [hl, vb], "╔": [hr, vb], "╚": [hr, vt], "╝": [hl, vt],
-            }.get(ch, [])
-            c += 1
-    return "".join(blocks), "".join(shadow)
-def banner():
-    W, H = 960, 360
-    cw, chh = 12, 20
-    rows = ascii_rows("42DESTIN")
-    lw, lh = len(rows[0]) * cw, 6 * chh
-    ox, oy = (W - lw) // 2, 92
-    blk, shd = logo_paths(rows, cw, chh, 2.6)
-    glyphs = "0123456789ABCDEF<>/\\{}[]#$%&*+=|;:"
-    rain = []
-    for i, x in enumerate(range(14, W, 23)):
-        n = random.randint(10, 18)
-        dur = random.uniform(5, 13)
-        tsp = "".join(
-            f'<tspan x="{x}" dy="17"{" fill=\"#e6fff4\"" if k == n - 1 else ""}>'
-            f"{esc(random.choice(glyphs))}</tspan>" for k in range(n))
-        rain.append(
-            f'<text class="drop" style="animation-duration:{dur:.2f}s;animation-delay:-{random.uniform(0, dur):.2f}s;'
-            f'opacity:{random.uniform(.12, .38):.2f}">{tsp}</text>')
-
-    sub = "BINARY EXPLOITATION // MALWARE RESEARCH // RUST // ROOT-ME"
-    scw = 10
-    sw = len(sub) * scw
-    sx, sy = (W - sw) // 2, 262
-
-    hexs = " ".join(f"{random.randint(0, 255):02X}" for _ in range(60))
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{MONO}">
-<defs>
-  <linearGradient id="g" x1="0" x2="1" y1="0" y2="0" spreadMethod="reflect">
-    <stop offset="0" stop-color="{GREEN}"/><stop offset=".5" stop-color="{CYAN}"/><stop offset="1" stop-color="#b388ff"/>
-    <animateTransform attributeName="gradientTransform" type="translate" values="0 0;1 0;0 0" dur="8s" repeatCount="indefinite"/>
-  </linearGradient>
-  <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="{BG}" stop-opacity="0"/><stop offset="1" stop-color="{BG}" stop-opacity=".95"/></radialGradient>
-  <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="{GREEN}" stop-opacity="0"/><stop offset=".9" stop-color="{GREEN}" stop-opacity=".18"/><stop offset="1" stop-color="{GREEN}" stop-opacity=".6"/></linearGradient>
-  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".35"/></pattern>
-  <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <clipPath id="frame"><rect width="{W}" height="{H}" rx="16"/></clipPath>
-  <clipPath id="band"><rect x="40" y="{sy-22}" width="{W-80}" height="34"/></clipPath>
-  <clipPath id="t1"><rect y="18" width="{lw}" height="14"/></clipPath>
-  <clipPath id="t2"><rect y="58" width="{lw}" height="9"/></clipPath>
-  <clipPath id="t3"><rect y="88" width="{lw}" height="16"/></clipPath>
-  <path id="blk" d="{blk}"/>
-  <path id="shd" d="{shd}"/>
-</defs>
-<style>
-  .drop{{fill:{GREEN};font-size:14px;animation:fall linear infinite}}
-  @keyframes fall{{from{{transform:translateY(-330px)}}to{{transform:translateY({H}px)}}}}
-  .on{{animation:on 2.4s ease-out both}}
-  @keyframes on{{0%{{opacity:0}}8%{{opacity:1}}11%{{opacity:.1}}16%{{opacity:1}}19%{{opacity:.3}}24%,100%{{opacity:1}}}}
-  .ab1,.ab2{{opacity:0;mix-blend-mode:screen}}
-  .ab1{{animation:ab1 6s 2.4s infinite}} .ab2{{animation:ab2 6s 2.4s infinite}}
-  @keyframes ab1{{0%,84%,100%{{opacity:0;transform:none}}85%{{opacity:.9;transform:translate(-7px,-1px)}}87%{{transform:translate(3px,1px)}}89%{{opacity:.9;transform:translate(-2px,0)}}90%{{opacity:0}}94%{{opacity:.8;transform:translate(-9px,0)}}95%{{opacity:0;transform:none}}}}
-  @keyframes ab2{{0%,84%,100%{{opacity:0;transform:none}}85%{{opacity:.9;transform:translate(7px,1px)}}87%{{transform:translate(-3px,-1px)}}89%{{opacity:.9;transform:translate(2px,0)}}90%{{opacity:0}}94%{{opacity:.8;transform:translate(9px,0)}}95%{{opacity:0;transform:none}}}}
-  .tear{{animation:tear 6s 2.4s infinite;opacity:0}}
-  .tear.b{{animation-delay:2.55s}} .tear.c{{animation-delay:2.7s}}
-  @keyframes tear{{0%,85%,100%{{opacity:0;transform:none}}86%{{opacity:1;transform:translateX(18px)}}88%{{transform:translateX(-12px)}}90%{{opacity:1;transform:translateX(6px)}}91%{{opacity:0}}}}
-  .beam{{animation:beam 5s linear infinite}}
-  @keyframes beam{{from{{transform:translateY(-120px)}}to{{transform:translateY({H}px)}}}}
-  .typer{{animation:type 3s 1.6s steps({len(sub)},end) both}}
-  @keyframes type{{from{{transform:translateX(0)}}to{{transform:translateX({sw}px)}}}}
-  .blink{{animation:blink 1s steps(1,end) infinite}}
-  @keyframes blink{{50%{{opacity:0}}}}
-  .live{{animation:live 1.6s ease-in-out infinite}}
-  @keyframes live{{50%{{opacity:.25}}}}
-  .hex{{animation:hex 30s linear infinite}}
-  @keyframes hex{{to{{transform:translateX(-900px)}}}}
-  .corner{{animation:corner 3s ease-in-out infinite}}
-  @keyframes corner{{50%{{opacity:.35}}}}
-</style>
-<g clip-path="url(#frame)">
-  <rect width="{W}" height="{H}" fill="{BG}"/>
-  <g>{''.join(rain)}</g>
-  <rect width="{W}" height="{H}" fill="url(#vig)"/>
-  <rect class="beam" width="{W}" height="120" fill="url(#beam)" opacity=".5"/>
-  <g font-size="12" fill="{DIM}">
-    <text x="28" y="34" letter-spacing="2">[ SYS://42DESTIN ]  <tspan fill="{GREEN}">SECURE_SHELL</tspan></text>
-    <circle class="live" cx="{W-104}" cy="30" r="4" fill="{PINK}"/>
-    <text x="{W-94}" y="34" fill="{FG}" letter-spacing="2">LIVE</text>
-    <text x="{W-54}" y="34" fill="{DIM}">0x2A</text>
-  </g>
-  <g class="corner" stroke="{GREEN}" stroke-width="2" fill="none" opacity=".8">
-    <path d="M{ox-26} {oy+4}v-24h24M{ox+lw+26} {oy+4}v-24h-24M{ox-26} {oy+lh-4}v24h24M{ox+lw+26} {oy+lh-4}v24h-24"/>
-  </g>
-  <g transform="translate({ox} {oy})">
-    <g class="on">
-      <use href="#shd" xlink:href="#shd" fill="#1d7a5c"/>
-      <use href="#blk" xlink:href="#blk" fill="url(#g)" filter="url(#glow)"/>
-    </g>
-    <use class="ab1" href="#blk" xlink:href="#blk" fill="{PINK}"/>
-    <use class="ab2" href="#blk" xlink:href="#blk" fill="{CYAN}"/>
-    <g clip-path="url(#t1)"><g class="tear"><rect y="18" width="{lw}" height="14" fill="{BG}"/><use href="#blk" xlink:href="#blk" fill="url(#g)"/></g></g>
-    <g clip-path="url(#t2)"><g class="tear b"><rect y="58" width="{lw}" height="9" fill="{BG}"/><use href="#blk" xlink:href="#blk" fill="{PINK}"/></g></g>
-    <g clip-path="url(#t3)"><g class="tear c"><rect y="88" width="{lw}" height="16" fill="{BG}"/><use href="#blk" xlink:href="#blk" fill="{CYAN}"/></g></g>
-  </g>
-  <rect x="40" y="{sy-22}" width="{W-80}" height="34" fill="#0d1117" opacity=".92"/>
-  <line x1="40" x2="{W-40}" y1="{sy-22}" y2="{sy-22}" stroke="{GREEN}" stroke-opacity=".25"/>
-  <line x1="40" x2="{W-40}" y1="{sy+12}" y2="{sy+12}" stroke="{GREEN}" stroke-opacity=".25"/>
-  <text x="{sx}" y="{sy}" font-size="16" fill="{FG}" textLength="{sw}" lengthAdjust="spacing">{esc(sub)}</text>
-  <g clip-path="url(#band)"><g class="typer">
-    <rect x="{sx}" y="{sy-20}" width="{sw+12}" height="30" fill="#0d1117"/>
-    <rect class="blink" x="{sx+1}" y="{sy-15}" width="9" height="19" fill="{GREEN}"/>
-  </g></g>
-  <g font-size="11" fill="{GREEN}" opacity=".35"><text class="hex" x="28" y="{H-24}">{hexs} {hexs}</text></g>
-  <rect width="{W}" height="{H}" fill="url(#scan)"/>
-</g>
-<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="16" fill="none" stroke="{GREEN}" stroke-opacity=".35"/>
-</svg>
-"""
 def terminal():
     W = 960
     CW, LH, X0, Y0 = 9, 25, 30, 82
@@ -400,114 +244,116 @@ ARSENAL = [
 ]
 
 
-def arsenal():
-    W, H = 960, 560
+LOGOS = {
+    "Rust": "rust", "C": "c", "Python": "python", "x86-64 ASM": "intel", "Bash": "gnubash",
+    "Nmap": "gitbook", "Wireshark": "wireshark", "Burp Suite": "burpsuite", "ffuf": "go", "Scapy": "python",
+    "Metasploit": "metasploit", "pwntools": "python", "pwndbg": "gnu", "ROPgadget": "databricks", "one_gadget": "ruby",
+    "Ghidra": "ghidra", "IDA Pro": "hexo", "Binary Ninja": "ninja", "radare2": "r", "x64dbg": "windows",
+    "Frida": "frida", "angr": "python",
+    "YARA": "virustotal", "Volatility": "python", "Sysinternals": "windows", "CyberChef": "codechef", "Hashcat": "hackaday",
+    "Kali Linux": "kalilinux", "Root-Me": "hackthebox", "Docker": "docker", "QEMU": "qemu",
+}
+REPO = "https://github.com/42Destin/42Destin/blob/main/assets/tools"
+
+
+def slug(n):
+    return "".join(c if c.isalnum() else "-" for c in n.lower()).strip("-")
+
+
+def tool_card(cat, col, name, skills, idx, total):
+    W, H = 760, 300
     CW = 8.4
-    cx0, chip_w, chip_h, gap, row_h, gy0 = 150, 106, 26, 7, 36, 92
-    D, BOOT = 2.6, 3.2
-    tools = [(cat, col, n, sk) for cat, col, ts in ARSENAL for n, sk in ts]
-    N = len(tools)
-    T = N * D
-    els, css = [], []
-
-    def p(t):
-        return f"{min(100, max(0, t / T * 100)):.3f}%"
-
-    def window(cls, a, b):
-        css.append(f".{cls}{{animation:{cls} {T:.1f}s step-end {BOOT}s infinite both}}"
-                   f"@keyframes {cls}{{0%{{opacity:0}}{p(a)}{{opacity:1}}{p(b)}{{opacity:0}}100%{{opacity:0}}}}")
-
-    def typed(cls, a, n, d):
-        w = n * CW
-        css.append(f".{cls}{{animation:{cls} {T:.1f}s linear {BOOT}s infinite both}}"
-                   f"@keyframes {cls}{{0%{{transform:translateX(0)}}{p(a)}{{transform:translateX(0);animation-timing-function:steps({n},end)}}"
-                   f"{p(a+d)}{{transform:translateX({w:.1f}px)}}100%{{transform:translateX({w:.1f}px)}}}}")
-
-    chip_pos = {}
-    k = 0
-    for r, (cat, col, ts) in enumerate(ARSENAL):
-        y = gy0 + r * row_h
-        els.append(f'<g class="boot" style="animation-delay:{0.15 + r*0.12:.2f}s">'
-                   f'<text x="40" y="{y+17}" fill="{col}" font-size="12" letter-spacing="1">{esc("// " + cat)}</text></g>')
-        for c, (n, _) in enumerate(ts):
-            x = cx0 + c * (chip_w + gap)
-            chip_pos[n] = (x, y)
-            els.append(f'<g class="boot" style="animation-delay:{0.4 + k*0.07:.2f}s">'
-                       f'<rect x="{x}" y="{y}" width="{chip_w}" height="{chip_h}" rx="5" fill="#0d1117" stroke="{col}" stroke-opacity=".45"/>'
-                       f'<text x="{x+chip_w/2}" y="{y+17}" text-anchor="middle" fill="{col}" font-size="12" font-weight="700">{esc(n)}</text></g>')
-            k += 1
-
-    for i, (cat, col, n, sk) in enumerate(tools):
-        a, b = i * D, (i + 1) * D
-        x, y = chip_pos[n]
-        hl = f"h{i}"
-        window(hl, a, b)
-        els.append(f'<g class="{hl}"><rect x="{x-3}" y="{y-3}" width="{chip_w+6}" height="{chip_h+6}" rx="7" fill="{col}" fill-opacity=".14" stroke="{col}" stroke-width="2" filter="url(#glow)"/>'
-                   f'<text x="{x+chip_w/2}" y="{y+17}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">{esc(n)}</text></g>')
-
-    py = gy0 + len(ARSENAL) * row_h + 22
-    els.append(f'<g class="boot" style="animation-delay:2.6s">'
-               f'<rect x="30" y="{py}" width="{W-60}" height="{H-py-30}" rx="10" fill="#0d1117" stroke="#30363d"/>'
-               f'<text x="52" y="{py+28}" fill="{DIM}" font-size="12" letter-spacing="2">INSPECTING MODULE</text>'
-               f'<line x1="52" x2="{W-52}" y1="{py+40}" y2="{py+40}" stroke="#30363d"/></g>')
-
-    for i, (cat, col, n, sk) in enumerate(tools):
-        a = i * D
-        g = f"w{i}"
-        window(g, a, a + D)
-        inner = [f'<text x="{W-52}" y="{py+28}" text-anchor="end" fill="{DIM}" font-size="12" letter-spacing="2">[{i+1:02}/{N}]</text>',
-                 f'<text x="52" y="{py+108}" fill="{col}" font-size="36" font-weight="800" filter="url(#glow)">{esc(n)}</text>',
-                 f'<text x="54" y="{py+138}" fill="{DIM}" font-size="12" letter-spacing="2">{esc("// " + cat)}</text>']
-        for j, s in enumerate(sk):
-            ly = py + 82 + j * 34
-            lx = 430
-            t0, n_ch = a + 0.25 + j * 0.55, len(s)
-            ov = f"o{i}_{j}"
-            typed(ov, t0, n_ch, n_ch * 0.012 + 0.25)
-            inner.append(f'<text x="{lx}" y="{ly}" fill="{col}" font-size="14" font-weight="700">&gt;</text>'
-                         f'<text x="{lx+20}" y="{ly}" fill="{FG}" font-size="14" textLength="{n_ch*CW:.1f}" lengthAdjust="spacing">{esc(s)}</text>'
-                         f'<g clip-path="url(#panel)"><g class="{ov}"><rect x="{lx+18}" y="{ly-16}" width="{n_ch*CW+14:.1f}" height="22" fill="#0d1117"/>'
-                         + (f'<rect class="blink" x="{lx+19}" y="{ly-13}" width="8" height="16" fill="{col}"/>' if j == len(sk) - 1 else '')
-                         + '</g></g>')
-        inner.append(f'<rect x="52" y="{py+176}" width="{W-104}" height="3" fill="#161b22"/>'
-                     f'<rect class="tick{i}" x="52" y="{py+176}" width="{W-104}" height="3" fill="{col}"/>')
-        css.append(f".tick{i}{{transform-box:fill-box;transform-origin:left;animation:tick{i} {T:.1f}s linear {BOOT}s infinite both}}"
-                   f"@keyframes tick{i}{{0%{{transform:scaleX(0)}}{p(a)}{{transform:scaleX(0)}}{p(a+D)}{{transform:scaleX(1)}}100%{{transform:scaleX(1)}}}}")
-        els.append(f'<g class="{g}">{"".join(inner)}</g>')
-
+    lines = []
+    for j, s in enumerate(skills):
+        y = 178 + j * 34
+        n = len(s)
+        d0 = 0.75 + j * 0.3
+        lines.append(
+            f'<g class="ln" style="animation-delay:{d0-0.05:.2f}s"><text x="52" y="{y}" fill="{col}" font-size="15" font-weight="700">&gt;</text></g>'
+            f'<text x="74" y="{y}" fill="{FG}" font-size="15" textLength="{n*CW:.1f}" lengthAdjust="spacing">{esc(s)}</text>'
+            f'<rect class="ty" style="--w:{n*CW+12:.1f}px;animation-duration:{n*0.012+0.15:.2f}s;animation-delay:{d0:.2f}s;animation-timing-function:steps({n},end)" '
+            f'x="72" y="{y-17}" width="{n*CW+14:.1f}" height="24" fill="{BG}"/>')
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{MONO}" xml:space="preserve" style="white-space:pre">
 <defs>
-  <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".25"/></pattern>
-  <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="{GREEN}" stop-opacity="0"/><stop offset="1" stop-color="{GREEN}" stop-opacity=".35"/></linearGradient>
+  <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".3"/></pattern>
+  <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset="1" stop-color="{col}" stop-opacity=".4"/></linearGradient>
+  <radialGradient id="halo" cx=".15" cy=".6" r=".8"><stop offset="0" stop-color="{col}" stop-opacity=".16"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>
   <clipPath id="frame"><rect width="{W}" height="{H}" rx="14"/></clipPath>
-  <clipPath id="panel"><rect x="31" y="{py}" width="{W-62}" height="{H-py-30}"/></clipPath>
 </defs>
 <style>
-  .boot{{animation:boot .5s ease-out both}}
-  @keyframes boot{{0%{{opacity:0;transform:translateY(6px)}}30%{{opacity:1}}45%{{opacity:.2}}60%,100%{{opacity:1;transform:none}}}}
-  .sweep{{animation:sweep 2.4s ease-in-out .2s both}}
-  @keyframes sweep{{from{{transform:translateX(-200px)}}to{{transform:translateX({W}px)}}}}
-  .blink{{animation:blink 1s steps(1,end) infinite}}
-  @keyframes blink{{50%{{opacity:0}}}}
-  {''.join(css)}
+  .name{{animation:glitch .7s steps(1,end) both}}
+  @keyframes glitch{{0%{{opacity:0}}10%{{opacity:1;transform:translateX(-8px)}}20%{{opacity:.2;transform:translateX(6px)}}30%{{opacity:1;transform:none}}45%{{opacity:.4}}60%,100%{{opacity:1;transform:none}}}}
+  .ab{{animation:ab .7s steps(1,end) both;mix-blend-mode:screen}}
+  @keyframes ab{{0%,60%,100%{{opacity:0}}10%{{opacity:.8;transform:translateX(5px)}}30%{{opacity:.8;transform:translateX(-4px)}}}}
+  .tag{{animation:fade .4s .45s both}}
+  @keyframes fade{{from{{opacity:0;transform:translateY(4px)}}to{{opacity:1;transform:none}}}}
+  .ln{{animation:fade .15s both}}
+  .ty{{animation-name:ty;animation-fill-mode:both}}
+  @keyframes ty{{from{{transform:translateX(0)}}to{{transform:translateX(var(--w))}}}}
+  .sweep{{animation:sweep 1.1s ease-in-out both}}
+  @keyframes sweep{{from{{transform:translateX(-220px)}}to{{transform:translateX({W}px)}}}}
+  .bar{{transform-origin:52px 0;animation:bar 1.2s .6s cubic-bezier(.2,.8,.2,1) both}}
+  @keyframes bar{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}
+  .blink{{animation:blink 1s 1.8s steps(1,end) infinite both}}
+  @keyframes blink{{0%{{opacity:1}}50%{{opacity:0}}}}
 </style>
 <g clip-path="url(#frame)">
   <rect width="{W}" height="{H}" fill="{BG}"/>
-  <rect width="{W}" height="44" fill="#161b22"/>
-  <text x="28" y="28" fill="{GREEN}" font-size="14" font-weight="700">&gt; arsenal</text>
-  <text x="128" y="28" fill="{DIM}" font-size="13">--load-all --verbose</text>
-  <circle class="blink" cx="{W-118}" cy="23" r="4" fill="{GREEN}"/>
-  <text x="{W-106}" y="28" fill="{FG}" font-size="12" letter-spacing="2">{N} MODULES</text>
-  {''.join(els)}
-  <rect class="sweep" x="0" y="44" width="200" height="{H-44}" fill="url(#beam)"/>
+  <rect width="{W}" height="140" fill="url(#halo)"/>
+  <rect width="{W}" height="38" fill="#161b22"/>
+  <circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+  <text x="{W/2}" y="24" text-anchor="middle" fill="{DIM}" font-size="12">man {esc(slug(name))} — 42destin/arsenal</text>
+  <text x="{W-24}" y="24" text-anchor="end" fill="{DIM}" font-size="12">[{idx:02}/{total}]</text>
+  <g font-size="44" font-weight="800">
+    <text class="ab" x="52" y="102" fill="{PINK}">{esc(name)}</text>
+    <text class="ab" x="52" y="102" fill="{CYAN}" style="animation-delay:.05s">{esc(name)}</text>
+    <text class="name" x="52" y="102" fill="{col}" filter="url(#glow)">{esc(name)}</text>
+  </g>
+  <g class="tag"><text x="54" y="130" fill="{DIM}" font-size="13" letter-spacing="2">{esc("// " + cat)}  ·  WHAT I DO WITH IT</text></g>
+  <rect x="52" y="142" width="{W-104}" height="1" fill="#30363d"/>
+  <rect class="bar" x="52" y="142" width="{W-104}" height="2" fill="{col}"/>
+  {''.join(lines)}
+  <rect class="blink" x="52" y="{178 + 3*34 - 14}" width="9" height="17" fill="{col}"/>
+  <rect class="sweep" x="0" y="38" width="220" height="{H-38}" fill="url(#beam)"/>
   <rect width="{W}" height="{H}" fill="url(#scan)"/>
 </g>
-<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="#30363d"/>
+<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="13" fill="none" stroke="{col}" stroke-opacity=".55" stroke-width="2"/>
 </svg>
 """
 
 
-for name, fn in [("banner", banner), ("terminal-v3", terminal), ("footer", footer), ("arsenal", arsenal)]:
+def write_cards():
+    d = OUT / "tools"
+    d.mkdir(exist_ok=True)
+    tools = [(cat, col, n, sk) for cat, col, ts in ARSENAL for n, sk in ts]
+    for i, (cat, col, n, sk) in enumerate(tools, 1):
+        (d / f"{slug(n)}.svg").write_text(tool_card(cat, col, n, sk, i, len(tools)), encoding="utf-8")
+    print("wrote", len(tools), "cards")
+
+
+def readme_arsenal():
+    out = ["### `> arsenal`", "", "<sub><code>// click a tool</code></sub>", ""]
+    for cat, col, ts in ARSENAL:
+        out.append(f"<sub><code>// {esc(cat)}</code></sub><br/>")
+        for n, _ in ts:
+            label = n.replace("-", "--").replace("_", "__").replace(" ", "_")
+            badge = f"https://img.shields.io/badge/{label}-0a0e14?style=for-the-badge&logo={LOGOS[n]}&logoColor={col.lstrip('#')}"
+            out.append(f'<a href="{REPO}/{slug(n)}.svg"><img src="{badge}" alt="{esc(n)}"/></a>')
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
+def update_readme():
+    p = Path(__file__).parent / "README.md"
+    s = p.read_text(encoding="utf-8")
+    a, b = s.index("### `> arsenal`") if "### `> arsenal`" in s else s.index('<img src="assets/arsenal.svg'), s.index("### `> projects`")
+    p.write_text(s[:a] + readme_arsenal() + "\n" + s[b:], encoding="utf-8")
+
+
+for name, fn in [("terminal-v3", terminal), ("footer", footer)]:
     (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
     print("wrote", OUT / f"{name}.svg")
+
+write_cards()
+update_readme()
