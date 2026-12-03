@@ -253,94 +253,73 @@ LOGOS = {
     "YARA": "virustotal", "Volatility": "python", "Sysinternals": "windows", "CyberChef": "codechef", "Hashcat": "hackaday",
     "Kali Linux": "kalilinux", "Root-Me": "hackthebox", "Docker": "docker", "QEMU": "qemu",
 }
-REPO = "https://raw.githubusercontent.com/42Destin/42Destin/main/assets/tools"
-
-
 def slug(n):
     return "".join(c if c.isalnum() else "-" for c in n.lower()).strip("-")
 
 
-def tool_card(cat, col, name, skills, idx, total):
-    W, H = 760, 300
-    CW = 8.4
-    lines = []
-    for j, s in enumerate(skills):
-        y = 178 + j * 34
-        n = len(s)
-        d0 = 0.75 + j * 0.3
-        lines.append(
-            f'<g class="ln" style="animation-delay:{d0-0.05:.2f}s"><text x="52" y="{y}" fill="{col}" font-size="15" font-weight="700">&gt;</text></g>'
-            f'<text x="74" y="{y}" fill="{FG}" font-size="15" textLength="{n*CW:.1f}" lengthAdjust="spacing">{esc(s)}</text>'
-            f'<rect class="ty" style="--w:{n*CW+12:.1f}px;animation-duration:{n*0.012+0.15:.2f}s;animation-delay:{d0:.2f}s;animation-timing-function:steps({n},end)" '
-            f'x="72" y="{y-17}" width="{n*CW+14:.1f}" height="24" fill="{BG}"/>')
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 {W+80} {H+80}" width="100%" height="100%" font-family="{MONO}" xml:space="preserve" style="white-space:pre;background:#05070a">
+def category_panel(cat, col, tools):
+    W = 960
+    cw, ch, gx, gy, x0, y0 = 438, 118, 24, 18, 30, 30
+    rows = (len(tools) + 1) // 2
+    H = y0 + rows * (ch + gy) + 12
+    cards = []
+    for i, (n, sk) in enumerate(tools):
+        x = x0 + (i % 2) * (cw + gx)
+        y = y0 + (i // 2) * (ch + gy)
+        lines = "".join(
+            f'<text x="{x+22}" y="{y+62+j*20}" font-size="13"><tspan fill="{col}" font-weight="700">&gt; </tspan><tspan fill="{FG}">{esc(s)}</tspan></text>'
+            for j, s in enumerate(sk))
+        cards.append(
+            f'<g class="card" style="animation-delay:{i*0.07:.2f}s">'
+            f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="10" fill="#0d1117" stroke="{col}" stroke-opacity=".35"/>'
+            f'<rect class="edge" style="animation-delay:{i*0.4:.1f}s" x="{x}" y="{y}" width="{cw}" height="{ch}" rx="10" fill="none" stroke="{col}" stroke-width="1.5"/>'
+            f'<rect x="{x}" y="{y+14}" width="3" height="26" rx="1.5" fill="{col}"/>'
+            f'<text x="{x+22}" y="{y+34}" fill="{col}" font-size="19" font-weight="800" filter="url(#glow)">{esc(n)}</text>'
+            f'<text x="{x+cw-18}" y="{y+33}" text-anchor="end" fill="{DIM}" font-size="11" letter-spacing="2">{i+1:02}/{len(tools):02}</text>'
+            f'{lines}</g>')
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{MONO}" xml:space="preserve" style="white-space:pre">
 <defs>
-  <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".3"/></pattern>
-  <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset="1" stop-color="{col}" stop-opacity=".4"/></linearGradient>
-  <radialGradient id="halo" cx=".15" cy=".6" r=".8"><stop offset="0" stop-color="{col}" stop-opacity=".16"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".25"/></pattern>
+  <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset="1" stop-color="{col}" stop-opacity=".18"/></linearGradient>
   <clipPath id="frame"><rect width="{W}" height="{H}" rx="14"/></clipPath>
 </defs>
 <style>
-  .name{{animation:glitch .7s steps(1,end) both}}
-  @keyframes glitch{{0%{{opacity:0}}10%{{opacity:1;transform:translateX(-8px)}}20%{{opacity:.2;transform:translateX(6px)}}30%{{opacity:1;transform:none}}45%{{opacity:.4}}60%,100%{{opacity:1;transform:none}}}}
-  .ab{{animation:ab .7s steps(1,end) both;mix-blend-mode:screen}}
-  @keyframes ab{{0%,60%,100%{{opacity:0}}10%{{opacity:.8;transform:translateX(5px)}}30%{{opacity:.8;transform:translateX(-4px)}}}}
-  .tag{{animation:fade .4s .45s both}}
-  @keyframes fade{{from{{opacity:0;transform:translateY(4px)}}to{{opacity:1;transform:none}}}}
-  .ln{{animation:fade .15s both}}
-  .ty{{animation-name:ty;animation-fill-mode:both}}
-  @keyframes ty{{from{{transform:translateX(0)}}to{{transform:translateX(var(--w))}}}}
-  .sweep{{animation:sweep 1.1s ease-in-out both}}
-  @keyframes sweep{{from{{transform:translateX(-220px)}}to{{transform:translateX({W}px)}}}}
-  .bar{{transform-origin:52px 0;animation:bar 1.2s .6s cubic-bezier(.2,.8,.2,1) both}}
-  @keyframes bar{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}
-  .blink{{animation:blink 1s 1.8s steps(1,end) infinite both}}
-  @keyframes blink{{0%{{opacity:1}}50%{{opacity:0}}}}
+  .card{{animation:in .45s cubic-bezier(.2,.8,.2,1) both}}
+  @keyframes in{{0%{{opacity:0;transform:translateY(10px)}}40%{{opacity:1}}55%{{opacity:.35}}70%,100%{{opacity:1;transform:none}}}}
+  .edge{{opacity:0;animation:edge 3.2s ease-in-out infinite}}
+  @keyframes edge{{0%,100%{{opacity:0}}50%{{opacity:.9}}}}
+  .beam{{animation:beam 4s linear infinite}}
+  @keyframes beam{{from{{transform:translateY(-90px)}}to{{transform:translateY({H}px)}}}}
 </style>
 <g clip-path="url(#frame)">
   <rect width="{W}" height="{H}" fill="{BG}"/>
-  <rect width="{W}" height="140" fill="url(#halo)"/>
-  <rect width="{W}" height="38" fill="#161b22"/>
-  <circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
-  <text x="{W/2}" y="24" text-anchor="middle" fill="{DIM}" font-size="12">man {esc(slug(name))} — 42destin/arsenal</text>
-  <text x="{W-24}" y="24" text-anchor="end" fill="{DIM}" font-size="12">[{idx:02}/{total}]</text>
-  <g font-size="44" font-weight="800">
-    <text class="ab" x="52" y="102" fill="{PINK}">{esc(name)}</text>
-    <text class="ab" x="52" y="102" fill="{CYAN}" style="animation-delay:.05s">{esc(name)}</text>
-    <text class="name" x="52" y="102" fill="{col}" filter="url(#glow)">{esc(name)}</text>
-  </g>
-  <g class="tag"><text x="54" y="130" fill="{DIM}" font-size="13" letter-spacing="2">{esc("// " + cat)}  ·  WHAT I DO WITH IT</text></g>
-  <rect x="52" y="142" width="{W-104}" height="1" fill="#30363d"/>
-  <rect class="bar" x="52" y="142" width="{W-104}" height="2" fill="{col}"/>
-  {''.join(lines)}
-  <rect class="blink" x="52" y="{178 + 3*34 - 14}" width="9" height="17" fill="{col}"/>
-  <rect class="sweep" x="0" y="38" width="220" height="{H-38}" fill="url(#beam)"/>
+  {''.join(cards)}
+  <rect class="beam" width="{W}" height="90" fill="url(#beam)"/>
   <rect width="{W}" height="{H}" fill="url(#scan)"/>
 </g>
-<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="13" fill="none" stroke="{col}" stroke-opacity=".55" stroke-width="2"/>
+<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="{col}" stroke-opacity=".4"/>
 </svg>
 """
 
 
-def write_cards():
-    d = OUT / "tools"
+def write_panels():
+    d = OUT / "arsenal"
     d.mkdir(exist_ok=True)
-    tools = [(cat, col, n, sk) for cat, col, ts in ARSENAL for n, sk in ts]
-    for i, (cat, col, n, sk) in enumerate(tools, 1):
-        (d / f"{slug(n)}.svg").write_text(tool_card(cat, col, n, sk, i, len(tools)), encoding="utf-8")
-    print("wrote", len(tools), "cards")
+    for cat, col, ts in ARSENAL:
+        (d / f"{slug(cat)}.svg").write_text(category_panel(cat, col, ts), encoding="utf-8")
+    print("wrote", len(ARSENAL), "panels")
 
 
 def readme_arsenal():
-    out = ["### `> arsenal`", "", "<sub><code>// click a tool</code></sub>", ""]
+    out = ["### `> arsenal`", "", "<sub><code>// click a category to inspect it</code></sub>", ""]
     for cat, col, ts in ARSENAL:
-        out.append(f"<sub><code>// {esc(cat)}</code></sub><br/>")
-        for n, _ in ts:
-            label = n.replace("-", "--").replace("_", "__").replace(" ", "_")
-            badge = f"https://img.shields.io/badge/{label}-0a0e14?style=for-the-badge&logo={LOGOS[n]}&logoColor={col.lstrip('#')}"
-            out.append(f'<a href="{REPO}/{slug(n)}.svg"><img src="{badge}" alt="{esc(n)}"/></a>')
-        out.append("")
+        badges = " ".join(
+            f'<picture><img src="https://img.shields.io/badge/'
+            f'{n.replace("-", "--").replace("_", "__").replace(" ", "_")}-0a0e14?style=for-the-badge&logo={LOGOS[n]}&logoColor={col.lstrip("#")}" alt="{esc(n)}"/></picture>'
+            for n, _ in ts)
+        out += [f'<details><summary><code>// {esc(cat)}</code>&nbsp; {badges}</summary>', "",
+                f'<img src="assets/arsenal/{slug(cat)}.svg" width="100%" alt="{esc(cat)}"/>', "", "</details>", ""]
     return "\n".join(out) + "\n"
 
 
@@ -355,5 +334,5 @@ for name, fn in [("terminal-v3", terminal), ("footer", footer)]:
     (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
     print("wrote", OUT / f"{name}.svg")
 
-write_cards()
+write_panels()
 update_readme()
