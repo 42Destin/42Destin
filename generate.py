@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import hashlib
 import html
+import re
 from pathlib import Path
 
 import intro
@@ -165,9 +167,15 @@ def update_readme():
     p.write_text(s[:a] + readme_arsenal() + "\n" + s[b:], encoding="utf-8")
 
 
-for name, fn in [("feed", intro.build), ("pulse", footer)]:
-    (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
-    print("wrote", OUT / f"{name}.svg")
+(OUT / "pulse.svg").write_text(footer(), encoding="utf-8")
+feed = intro.build()
+fname = f"feed-{hashlib.sha1(feed.encode()).hexdigest()[:8]}.svg"
+for old in OUT.glob("feed*.svg"):
+    old.unlink()
+(OUT / fname).write_text(feed, encoding="utf-8")
+rp = Path(__file__).parent / "README.md"
+rp.write_text(re.sub(r"assets/feed[-0-9a-f]*\.svg", f"assets/{fname}", rp.read_text(encoding="utf-8")), encoding="utf-8")
+print("wrote", fname)
 
 write_panels()
 update_readme()
