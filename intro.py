@@ -774,170 +774,118 @@ def scene_eye(A, top, bottom):
             + "".join(lid_svg), cx, cy, CX, ECY, se) + "".join(conns) + "".join(nodes) + done)
 
 
-def lock_sdf(P, lift):
-    x, y, z = P[:, 0], P[:, 1], P[:, 2]
-    qx = np.abs(x) - 0.49
-    qy = np.abs(y + 0.2) - 0.33
-    qz = np.abs(z) - 0.17
-    body = (np.sqrt(np.maximum(qx, 0) ** 2 + np.maximum(qy, 0) ** 2 + np.maximum(qz, 0) ** 2)
-            + np.minimum(np.maximum(qx, np.maximum(qy, qz)), 0) - 0.07)
-    k2 = np.minimum(np.sqrt(x * x + (y + 0.1) ** 2) - 0.072, np.maximum(np.abs(x) - 0.03, np.abs(y + 0.22) - 0.12))
-    body = np.maximum(body, -np.maximum(k2, z + 0.16))
-    yc = 0.3 + lift
-    yb = np.where(x < 0, 0.02 + lift, -0.12 + lift)
-    arc = np.sqrt((np.sqrt(x * x + (y - yc) ** 2) - 0.34) ** 2 + z * z) - 0.072
-    leg = np.sqrt((np.abs(x) - 0.34) ** 2 + np.maximum(yb - y, 0) ** 2 + z * z) - 0.072
-    shk = np.where(y > yc, arc, leg)
-    return np.minimum(body, shk), body <= shk, k2
-
-
-def lock_frame(yaw, lift, gold, cols=62, rows=40, scale=172.0, pitch=0.32):
-    X, Y = np.meshgrid((np.arange(cols) - (cols - 1) / 2) * CW / scale, -(np.arange(rows) - (rows - 1) / 2) * RH / scale + 0.16)
-    cy_, sy_ = math.cos(yaw), math.sin(yaw)
-    cp, sp = math.cos(pitch), math.sin(pitch)
-    Ry = np.array([[cy_, 0, -sy_], [0, 1, 0], [sy_, 0, cy_]])
-    Rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])
-    M = Ry @ Rx
-    n = X.size
-    O = np.stack([X.ravel(), Y.ravel(), np.full(n, -4.0)], 1) @ M.T
-    D = M @ np.array([0, 0, 1.0])
-    t = np.zeros(n)
-    hit = np.zeros(n, bool)
-    act = np.ones(n, bool)
-    for _ in range(120):
-        d = lock_sdf(O + D * t[:, None], lift)[0]
-        new = act & (d < 1e-3)
-        hit |= new
-        act &= ~new
-        t = np.where(act, t + d * 0.9, t)
-        act &= t < 9
-    P = O + D * t[:, None]
-    e = 1e-3
-    nrm = np.stack([lock_sdf(P + v, lift)[0] - lock_sdf(P - v, lift)[0] for v in np.eye(3) * e], 1)
-    nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-9
-    _, isbody, k2 = lock_sdf(P, lift)
-    Lo = M @ (np.array([0.35, 0.6, -0.72]) / np.linalg.norm([0.35, 0.6, -0.72]))
-    Vo = M @ np.array([0, 0, -1.0])
-    Ho = (Lo + Vo) / np.linalg.norm(Lo + Vo)
-    diff = np.clip(nrm @ Lo, 0, 1)
-    spec = np.clip(nrm @ Ho, 0, 1) ** 28
-    rim = (1 - np.clip(nrm @ Vo, 0, 1)) ** 2.5
-    b = np.clip(0.1 + 0.8 * diff + 0.55 * spec + 0.12 * rim, 0, 1)
-    ramp = np.array(list(".,-~:;=!*#$@"))
-    ch = np.where(hit, ramp[np.clip((b * 11.99).astype(int), 0, 11)], " ")
-    hole = hit & isbody & (k2 < 0.006) & (P[:, 2] > -0.235)
-    groove = hit & isbody & ~hole & (nrm @ np.array([0, 0, -1.0]) > 0.6) & ((np.abs(P[:, 1] - 0.06) < 0.024) | (np.abs(P[:, 1] + 0.47) < 0.024))
-    if gold:
-        cl = np.where(b > 0.55, "y", "z")
-        cl = np.where(isbody, cl, np.where(b > 0.72, "a", np.where(b > 0.4, "b", "c")))
-    else:
-        cl = np.where(b > 0.72, "a", np.where(b > 0.42, "b", "c"))
-    ch = np.where(groove, "-", ch)
-    cl = np.where(groove, "z" if gold else "c", cl)
-    ch = np.where(hole, " ", ch)
-    cl = np.where(hit, cl, "")
-    return ch.reshape(rows, cols).tolist(), cl.reshape(rows, cols).tolist()
-
-
-def scene_lock(A, top, bottom):
+def scene_attack(A, top, bottom):
     t0, t1 = S3
-    lx, ly = 600.0, 268.0
-    cols, rows = 62, 40
-    ax, ay = lx - cols / 2 * CW, ly - rows / 2 * RH
-    yaws = list(range(-44, 5, 4))
-    frames = {("w", yw): lock_frame(math.radians(yw), 0.0, False) for yw in yaws}
-    lifts = [0.07, 0.14, 0.21, 0.27]
-    for i, lf in enumerate(lifts):
-        frames[("u", i)] = lock_frame(math.radians(-20), lf, False)
-    frames[("g", 0)] = lock_frame(math.radians(-20), 0.27, True)
-    tu = 3.05
-    seq = []
-    for i in range(int(round((tu - 0.15) * 12))):
-        tau = 0.15 + i / 12
-        yw = -20 + 22 * math.sin(2 * math.pi * (tau - 0.15) / 1.45)
-        seq.append(("w", min(yaws, key=lambda v: abs(v - yw))))
-    spans = spans_of(seq, t0 + 0.15, 1 / 12)
-    for i in range(len(lifts)):
-        spans.setdefault(("u", i), []).append((t0 + tu + i * 0.07, t0 + tu + (i + 1) * 0.07))
-    tg = tu + len(lifts) * 0.07
-    spans[("g", 0)] = [(t0 + tg, t1)]
-    lock_svg = "".join(f'<g class="{A.vis(spans[key], True)}">{art(ax, ay, *frames[key])}</g>' for key in frames if key in spans)
-
-    rr = 150
-    circ = 2 * math.pi * rr
-    prog = A.add([(0, f"stroke-dashoffset:{circ:.1f}"), (t0 + 0.3, f"stroke-dashoffset:{circ:.1f}"), (t0 + tu, "stroke-dashoffset:0"), (T, "stroke-dashoffset:0")], "ease-in-out")
-    pulse = A.add([(0, "transform:scale(1);opacity:0"), (t0 + tg, "transform:scale(1);opacity:1"), (t0 + tg + 0.7, "transform:scale(1.45);opacity:0"), (T, "transform:scale(1.45);opacity:0")],
-                  "cubic-bezier(.2,.7,.3,1)", origin=(lx, ly))
-    tk = "".join(f"M{lx + (rr + 12) * math.cos(math.radians(d)):.1f} {ly + (rr + 12) * math.sin(math.radians(d)):.1f}"
-                 f"L{lx + (rr + (19 if d % 45 == 0 else 15)) * math.cos(math.radians(d)):.1f} {ly + (rr + (19 if d % 45 == 0 else 15)) * math.sin(math.radians(d)):.1f}"
-                 for d in range(0, 360, 5))
-    ring = [f'<circle cx="{lx}" cy="{ly}" r="{rr}" fill="none" stroke="{GR}" stroke-opacity=".22" stroke-width="3"/>',
-            f'<path d="{tk}" stroke="{GR}" stroke-opacity=".35"/>',
-            f'<g class="{A.vis([(t0 + 0.3, t0 + tg)])}"><circle class="{prog}" cx="{lx}" cy="{ly}" r="{rr}" fill="none" stroke="{WH}" stroke-width="3" '
-            f'stroke-dasharray="{circ:.1f} {circ:.1f}" transform="rotate(-90 {lx} {ly})"/></g>',
-            f'<g class="{A.vis([(t0 + tg, t1)])}"><circle cx="{lx}" cy="{ly}" r="{rr}" fill="none" stroke="{YE}" stroke-width="3"/>'
-            f'<circle class="{pulse}" cx="{lx}" cy="{ly}" r="{rr}" fill="none" stroke="{YE}" stroke-width="2"/></g>']
+    tB = t0 + 4.95
     rnd = random.Random(9)
-    for k in range(28):
-        a = math.radians(k * 360 / 28 - 90)
-        hx, hy = lx + 186 * math.cos(a), ly + 186 * math.sin(a) + 3
-        hv = f"{rnd.randint(0, 255):02X}"
-        ring.append(txt(hx - 5.4, hy, hv, 9, DG, cw=5.4))
-        ring.append(f'<g class="{A.vis([(t0 + 0.3 + (tu - 0.3) * k / 28, t1)])}">{txt(hx - 5.4, hy, hv, 9, YE, cw=5.4)}</g>')
-    py_ = ly + rr + 62
-    ring.append(f'<g class="{A.vis([(t0 + 0.3, t0 + tg)])}">{txt(lx - 74, py_, "DECRYPTING", 10, WH, cw=7.2)}'
-                f'{A.strip(lx + 4, py_, 9, span=(t0 + 0.3, t0 + tu), color=YE)}{A.strip(lx + 10.2, py_, 10, period=0.31, color=YE)}'
-                f'{txt(lx + 17, py_, "%", 10, YE, cw=6.2)}</g>')
-    snap = A.add([(0, "transform:scale(1)"), (t0 + tg, "transform:scale(1.5)"), (t0 + tg + 0.2, "transform:scale(1)"), (T, "transform:scale(1)")],
-                 "cubic-bezier(.2,.7,.3,1)", origin=(lx, py_ - 5))
-    ring.append(f'<g class="{A.vis([(t0 + tg, t1)])}"><g class="{snap}">{tag(lx - 96, py_ + 4, "ROOT ACCESS GRANTED", YE, size=12)}</g></g>')
-    reveal = A.add([(0, "transform:scaleY(1)"), (t0 + 0.1, "transform:scaleY(1)"), (t0 + 0.6, "transform:scaleY(0)"), (T, "transform:scaleY(0)")],
-                   origin=(lx, ay + rows * RH))
-    scan = A.add([(0, f"transform:translateY(0px)"), (t0 + 0.1, "transform:translateY(0px)"), (t0 + 0.6, f"transform:translateY({rows * RH:.0f}px)"), (T, f"transform:translateY({rows * RH:.0f}px)")])
-    cover = (f'<rect class="{reveal}" x="{ax - 4:.1f}" y="{ay:.1f}" width="{cols * CW + 8:.1f}" height="{rows * RH:.1f}" fill="{BGC}"/>'
-             f'<g class="{A.vis([(t0 + 0.1, t0 + 0.6)])}"><rect class="{scan}" x="{ax - 20:.1f}" y="{ay:.1f}" width="{cols * CW + 40:.1f}" height="1.5" fill="{YE}"/></g>')
-    s0, s1, lx1, ly0 = 1.25, 0.75, 200.0, 330.0
-    m0 = f"transform:translate({CX - lx * s0:.1f}px,{ly0 - ly * s0:.1f}px) scale({s0})"
-    m1 = f"transform:translate({lx1 - lx * s1:.1f}px,{ly0 - ly * s1:.1f}px) scale({s1})"
-    move = A.add([(0, m0), (t0 + 3.95, m0), (t0 + 4.6, m1), (T, m1)], "cubic-bezier(.6,0,.2,1)")
+    FZ, FW = 11, 6.6
+    sx, bx = 44, 44 + 14 * FW + 12
+    lab = bx + 23 * FW + 18
+    ov0, dt = t0 + 2.6, 0.07
+    orig = [" ".join(f"{rnd.choice([0, 0, 0, rnd.randint(0, 255)]):02x}" for _ in range(8)) for _ in range(8)]
+    orig += ["a0 3b a1 3c fe 7f 00 00", "d6 11 40 00 00 00 00 00"]
+    orig += [" ".join(f"{rnd.randint(0, 255) if rnd.random() < 0.3 else 0:02x}" for _ in range(8)) for _ in range(4)]
+    new = ["41 41 41 41 41 41 41 41"] * 9 + ["63 12 40 00 00 00 00 00", "18 3d 5b 1c 3a 7f 00 00", "1a 10 40 00 00 00 00 00",
+                                             "90 c4 44 1c 3a 7f 00 00", None]
+    lab0 = {8: "saved rbp", 9: "ret -> main+0x2e"}
+    lab1 = {8: "saved rbp <- AAAA", 9: "ret -> pop rdi", 10: '&"/bin/sh"', 11: "ret (align)", 12: "system@libc"}
+    st = [tag(sx, 84, "STACK // vuln() frame", WH), txt(sx, 106, "ADDRESS", 9, DG, cw=6.0), txt(bx, 106, "BYTES", 9, DG, cw=6.0),
+          txt(lab, 106, "SLOT", 9, DG, cw=6.0), f'<path d="M{sx} 113H{sx + 396}" stroke="#2a2a2a"/>']
+    for i in range(14):
+        y = 134 + i * 25
+        a = ov0 + i * dt
+        st.append(txt(sx, y, f"0x{0x7ffe3a1c40 + i * 8:x}", FZ, DG, cw=FW))
+        swap = new[i] is not None
+        st.append(f'<g class="{A.vis([(t0 + 0.1, a if swap else tB)])}">{txt(bx, y, orig[i], FZ, GR if i in (8, 9) else "#5a5a5a", cw=FW)}'
+                  + (txt(lab, y, lab0[i], 10, GR, cw=6.0) if i in lab0 else "") + "</g>")
+        if swap:
+            col = YE if i >= 9 else WH
+            st.append(f'<g class="{A.vis([(a, tB)])}">{txt(bx, y, new[i], FZ, col, extra=" font-weight=\"700\"" if i >= 9 else "", cw=FW)}'
+                      + (txt(lab, y, lab1[i], 10, YE if i >= 9 else WH, cw=6.0) if i in lab1 else "") + "</g>")
+            st.append(f'<g class="{A.vis([(a, a + dt * 1.6)])}"><rect x="{bx - 6}" y="{y - 14}" width="{23 * FW + 12:.1f}" height="19" fill="{YE}" fill-opacity=".22"/></g>')
+    st.append(f'<path d="M{lab - 8} 118v196h5M{lab - 8} 118h5" stroke="{GR}" stroke-opacity=".6" fill="none"/>')
+    st.append(txt(lab, 222, "buf[64]", 10, GR, cw=6.0))
+    rip0, rip1 = ov0 + 9 * dt, ov0 + 13 * dt
+    st.append(f'<path d="M{sx} 486H{sx + 396}" stroke="#2a2a2a"/>')
+    st.append(f'<g class="{A.vis([(t0 + 0.1, rip0)])}">{txt(sx, 512, "RIP  0x4011d6  <main+0x2e>", 11, GR, cw=6.6)}</g>')
+    st.append(f'<g class="{A.vis([(rip0, tB)])}">{txt(sx, 512, "RIP  0x401263  <pop rdi ; ret>", 11, YE, extra=" font-weight=\"700\"", cw=6.6)}</g>')
+    st.append(f'<g class="{A.vis([(rip1, tB)])}"><g class="blink">{tag(sx, 548, "CONTROL FLOW HIJACKED", RD, "#fff", size=10)}</g></g>')
+    st.append(f'<g class="{A.vis([(t0 + 0.1, rip1)])}">{txt(sx, 542, "offset 72  ·  nx on  ·  canary off", 10, DG, cw=6.0)}</g>')
+    stack = f'<g class="{A.vis([(t0 + 0.1, tB)])}">{"".join(st)}</g>'
 
+    tx0, ty0, tw, th = 482, 66, 476, 530
+    term = [f'<rect x="{tx0}" y="{ty0}" width="{tw}" height="{th}" fill="none" stroke="#2e2e2e"/>',
+            f'<rect x="{tx0}" y="{ty0}" width="{tw}" height="24" fill="{BAR}"/>',
+            "".join(f'<circle cx="{tx0 + 14 + k * 14}" cy="{ty0 + 12}" r="4" fill="{c}"/>' for k, c in enumerate([RD, YE, "#5f5f5f"])),
+            txt(tx0 + 60, ty0 + 16, "pwn@lab: ~/ctf/vuln", 10, GR, cw=6.0)]
+    lines = [(0.25, "$ ./exploit.py REMOTE target.ctf 31337", WH, False),
+             (0.75, "[+] Opening connection to target.ctf:31337: Done", GR, False),
+             (1.15, "[*] checksec :: NX on · canary off · PIE off", GR, False),
+             (1.55, "[*] stage 1 :: ret2plt -> leak puts@got", GR, False),
+             (1.95, "[+] libc base     0x7f3a1c400000", WH, False),
+             (2.3, '[*] stage 2 :: rop -> system("/bin/sh")', GR, False),
+             (2.6, "[+] payload sent (104 bytes)", WH, False),
+             (3.55, "[*] Switching to interactive mode", GR, False),
+             (3.85, "$ id", WH, False),
+             (4.15, "uid=0(root) gid=0(root) groups=0(root)", YE, True)]
+    for k, (a, s, col, bold) in enumerate(lines):
+        y = ty0 + 56 + k * 24
+        term.append(f'<g class="{A.vis([(t0 + a, t1)])}">{txt(tx0 + 16, y, s, FZ, col, extra=" font-weight=\"700\"" if bold else "", cw=FW)}'
+                    f'{A.typer(tx0 + 16, y, len(s), FW, t0 + a, min(0.3, 0.012 * len(s) + 0.05), h=18)}</g>')
+    cy_ = ty0 + 56 + len(lines) * 24
+    term.append(f'<g class="{A.vis([(t0 + 4.4, t1)])}">{txt(tx0 + 16, cy_, "$", FZ, WH, cw=FW)}<rect class="blink" x="{tx0 + 30}" y="{cy_ - 11}" width="7" height="13" fill="{WH}"/></g>')
+    pbar = A.add([(0, "transform:scaleX(0)"), (t0 + 2.6, "transform:scaleX(0)"), (t0 + 3.5, "transform:scaleX(1)"), (T, "transform:scaleX(1)")],
+                 "steps(13,end)", origin=(tx0 + 16, 0))
+    py_ = ty0 + 56 + 6 * 24 + 4
+    term.append(f'<g class="{A.vis([(t0 + 2.6, t0 + 3.55)])}"><rect x="{tx0 + 16}" y="{py_}" width="{tw - 32}" height="6" fill="#1c1c1c"/>'
+                f'<rect class="{pbar}" x="{tx0 + 16}" y="{py_}" width="{tw - 32}" height="6" fill="{YE}"/></g>')
+    sy_ = ty0 + th - 34
+    snap = A.add([(0, "transform:scale(1)"), (t0 + 4.2, "transform:scale(1.6)"), (t0 + 4.4, "transform:scale(1)"), (T, "transform:scale(1)")],
+                 "cubic-bezier(.2,.7,.3,1)", origin=(tx0 + tw / 2, sy_ - 8))
+    term.append(f'<g class="{A.vis([(t0 + 4.2, t1)])}"><g class="{snap}">{tag(tx0 + tw / 2 - 72, sy_, "ROOT SHELL OPENED", YE, size=12)}</g></g>')
+    s1 = 0.64
+    m0 = "transform:translate(0px,0px) scale(1)"
+    m1 = f"transform:translate({30 - tx0 * s1:.1f}px,{335 - 335 * s1:.1f}px) scale({s1})"
+    move = A.add([(0, m0), (tB, m0), (tB + 0.6, m1), (T, m1)], "cubic-bezier(.6,0,.2,1)")
+    terminal = f'<g class="{A.vis([(t0 + 0.1, t1)])}"><g class="{move}">{"".join(term)}</g></g>'
+
+    d = 1.0
     px0, py0 = 590, 128
     panel = []
-    br = A.add([(0, "transform:scale(1.08);opacity:0"), (t0 + 4.45, "transform:scale(1.08);opacity:0"), (t0 + 4.7, "transform:scale(1);opacity:1"), (T, "transform:scale(1);opacity:1")],
+    br = A.add([(0, "transform:scale(1.08);opacity:0"), (t0 + 4.45 + d, "transform:scale(1.08);opacity:0"), (t0 + 4.7 + d, "transform:scale(1);opacity:1"), (T, "transform:scale(1);opacity:1")],
                "cubic-bezier(.2,.7,.3,1)", origin=(px0 + 270, py0 + 130))
     panel.append(f'<g class="{br}"><path d="{corners(px0 - 22, py0 - 30, px0 + 572, py0 + 272, 16)}" stroke="{YE}" stroke-width="2" fill="none"/></g>')
-    panel.append(f'<g class="{A.vis([(t0 + 4.6, t1)])}">{tag(px0, py0, "PRIMARY // 42DESTIN", YE, size=11)}'
+    panel.append(f'<g class="{A.vis([(t0 + 4.6 + d, t1)])}">{tag(px0, py0, "PRIMARY // 42DESTIN", YE, size=11)}'
                  f'{tag(px0 + 436, py0, "CLEARANCE: ROOT", RD, size=9)}</g>')
     title = "SECURITY RESEARCHER · ROOT-ME · CTF PLAYER"
-    panel.append(f'<g class="{A.vis([(t0 + 4.75, t1)])}">{txt(px0, py0 + 36, title, 15, WH, extra=" font-weight=\"700\"", cw=10.4)}'
-                 f'{A.typer(px0, py0 + 36, len(title), 10.4, t0 + 4.75, 0.5, h=20)}</g>')
-    dv = A.add([(0, "stroke-dashoffset:550"), (t0 + 5.2, "stroke-dashoffset:550"), (t0 + 5.5, "stroke-dashoffset:0"), (T, "stroke-dashoffset:0")])
+    panel.append(f'<g class="{A.vis([(t0 + 4.75 + d, t1)])}">{txt(px0, py0 + 36, title, 15, WH, extra=" font-weight=\"700\"", cw=10.4)}'
+                 f'{A.typer(px0, py0 + 36, len(title), 10.4, t0 + 4.75 + d, 0.5, h=20)}</g>')
+    dv = A.add([(0, "stroke-dashoffset:550"), (t0 + 5.2 + d, "stroke-dashoffset:550"), (t0 + 5.5 + d, "stroke-dashoffset:0"), (T, "stroke-dashoffset:0")])
     panel.append(f'<path class="{dv}" d="M{px0} {py0 + 54}H{px0 + 550}" stroke="{GR}" stroke-opacity=".5" stroke-dasharray="550 550"/>')
     rowsx = [("SPECIALTY", "BINARY EXPLOITATION · REVERSE ENGINEERING", WH), ("FOCUS", "MALWARE ANALYSIS · NETWORK FORENSICS", WH),
              ("STACK", "RUST · C · PYTHON · x86-64 ASM", WH), ("TOOLING", "GHIDRA · PWNTOOLS · WIRESHARK · YARA", WH),
              ("STATUS", "ACTIVE · 8/8 SIGNATURES MATCHED", YE)]
     for i, (k, v, col) in enumerate(rowsx):
         y = py0 + 88 + i * 34
-        a = t0 + 5.35 + i * 0.3
+        a = t0 + 5.35 + d + i * 0.3
         panel.append(f'<g class="{A.vis([(a, t1)])}">{txt(px0, y, k, 9.5, GR, cw=6.6)}'
                      f'{txt(px0 + 104, y, v, 11.5, col, extra=" font-weight=\"700\"" if col == YE else "", cw=7.6)}'
                      f'{A.typer(px0, y, int(14 + len(v)), 7.6, a, 0.3, h=17)}'
                      f'<path d="M{px0} {y + 12}H{px0 + 550}" stroke="#1c1c1c"/></g>')
 
-    top.append(f'<g class="{A.vis([(t0, t1)])}">{txt(104, 22, "AUTHORIZATION // CLEARANCE CHECK", 10, GR, cw=7.2)}</g>')
-    top.append(f'<g class="{A.vis([(t0 + 0.2, t0 + tg)])}"><g class="blink">{txt(CX - 61, 22, "DECRYPTING TOKEN", 10, WH, cw=7.6)}</g></g>')
-    top.append(f'<g class="{A.vis([(t0 + tg, t1)])}"><g class="blink">{txt(CX - 72, 22, "ROOT ACCESS GRANTED", 10, YE, extra=" font-weight=\"700\"", cw=7.6)}</g></g>')
+    tr = t0 + 4.15
+    top.append(f'<g class="{A.vis([(t0, t1)])}">{txt(104, 22, "EXPLOITATION // REMOTE TARGET", 10, GR, cw=7.2)}</g>')
+    top.append(f'<g class="{A.vis([(t0 + 0.2, tr)])}"><g class="blink">{txt(CX - 68, 22, "DELIVERING PAYLOAD", 10, WH, cw=7.6)}</g></g>')
+    top.append(f'<g class="{A.vis([(tr, t1)])}"><g class="blink">{txt(CX - 72, 22, "ROOT ACCESS GRANTED", 10, YE, extra=" font-weight=\"700\"", cw=7.6)}</g></g>')
     top.append(f'<g class="{A.vis([(t0, t1)])}">{txt(W - 90, 22, "CAM 13", 10, GR, cw=7.2)}</g>')
-    logs = [(t0 + 0.3, "> decrypting clearance token"), (t0 + tg, "> shackle released :: root access granted"), (t0 + 4.8, "> welcome back, 42destin")]
+    logs = [(t0 + 0.3, "> fuzzing input :: crash at offset 72"), (t0 + 2.6, "> rip control :: rop chain staged"),
+            (tr, "> shell :: uid=0(root)"), (t0 + 4.8 + d, "> welcome back, 42destin")]
     for k, (a, s) in enumerate(logs):
         b = logs[k + 1][0] if k + 1 < len(logs) else t1
         lw = len(s) * 6.0
-        bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k else GR, cw=6.0)}'
+        bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k >= 2 else GR, cw=6.0)}'
                       f'{A.typer(CX - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
-    return f'<g class="{move}">{"".join(ring)}{lock_svg}{cover}</g>' + place("".join(panel), 568, 249, 362, 330, 1.0)
-
-
-
+    return stack + terminal + place("".join(panel), 568, 249, 362, 330, 1.0)
 
 
 def build():
@@ -945,7 +893,7 @@ def build():
     top, bottom = [], []
     s1 = scene_globe(A, top, bottom)
     s2 = scene_eye(A, top, bottom)
-    s3 = scene_lock(A, top, bottom)
+    s3 = scene_attack(A, top, bottom)
     v1, v2, v3 = A.vis([S1]), A.vis([S2]), A.vis([S3])
     rnd = random.Random(5)
 
