@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/eye.svg" width="100%" alt="surveillance feed analyzing 42destin: binary exploitation, reverse engineering, malware analysis, network forensics"/>
+<img src="assets/intro.svg" width="100%" alt="surveillance feed: global signal sweep, subject analysis and clearance check for 42destin, binary exploitation, reverse engineering, malware analysis, network forensics"/>
 
 <br/>
 
@@ -45,6 +45,6 @@
 </details>
 
 
-<img src="assets/footer.svg" width="100%" alt="connection closed"/>
+<img src="assets/pulse.svg" width="100%" alt="connection closed"/>
 
 </div>
