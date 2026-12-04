@@ -165,7 +165,7 @@ def update_readme():
     p.write_text(s[:a] + readme_arsenal() + "\n" + s[b:], encoding="utf-8")
 
 
-for name, fn in [("intro", intro.build), ("pulse", footer)]:
+for name, fn in [("feed", intro.build), ("pulse", footer)]:
     (OUT / f"{name}.svg").write_text(fn(), encoding="utf-8")
     print("wrote", OUT / f"{name}.svg")
 

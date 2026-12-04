@@ -4,7 +4,7 @@ import random
 
 import numpy as np
 
-W, H, T = 1000, 660, 30.0
+W, H, T = 1000, 660, 34.0
 FS, CW, RH = 7.2, 4.32, 7.6
 BGC, BAR = "#050505", "#0b0b0b"
 WH, GR, DG = "#f2f2f2", "#9a9a9a", "#3a3a3a"
@@ -12,7 +12,7 @@ YE, RD = "#ffd23f", "#ff3b3b"
 MONO = "'JetBrains Mono','Fira Code','DejaVu Sans Mono',Menlo,'Lucida Console','Courier New',monospace"
 PAL = {"a": "#ececec", "b": "#a4a4a4", "c": "#5f5f5f", "d": "#2c2c2c", "w": "#ededed", "y": YE, "z": "#a07c12"}
 S1, S2, S3 = (0.0, 7.2), (7.2, 22.2), (22.2, T)
-GLITCH = (7.04, 22.04, 29.76)
+GLITCH = (7.04, 22.04, T - 0.24)
 CX = W / 2
 NB = " "
 esc = html.escape
@@ -368,8 +368,7 @@ def scene_globe(A, top, bottom):
              f'<g class="{spin(15)}"><circle cx="{cx}" cy="{cy}" r="{R + 17}" fill="none" stroke="{WH}" stroke-opacity=".25" stroke-dasharray="1 5"/></g>'
              f'<g class="{spin(-30)}"><path d="{"".join(arc_d(R + 30, a, a + 52) for a in (0, 90, 180, 270))}" fill="none" stroke="{GR}" stroke-opacity=".55" stroke-width="1.3"/></g>'
              f'<g class="{spin(90)}"><path d="{arc_d(R + 30, -30, 10)}" fill="none" stroke="{YE}" stroke-width="2.2"/></g>'
-             f'<path d="{ticks}" stroke="{GR}" stroke-opacity=".35"/>'
-             f'<path d="M{cx - R - 66} {cy}h14M{cx + R + 52} {cy}h14M{cx} {cy - R - 66}v14M{cx} {cy + R + 52}v14" stroke="{WH}" stroke-opacity=".6"/>')
+             f'<path d="M{cx - R - 44} {cy}h10M{cx + R + 34} {cy}h10M{cx} {cy - R - 44}v10M{cx} {cy + R + 34}v10" stroke="{WH}" stroke-opacity=".6"/>')
 
     left, lx = [], 46
     left.append(tag(lx, 92, "SWEEP LOG", WH))
@@ -443,8 +442,8 @@ def scene_globe(A, top, bottom):
               + txt(tx - 16, ty + 48, "ORIGIN", 8, GR, cw=5.2)
               + f'<rect x="{tx + 18}" y="{ty + 41}" width="34" height="8" fill="#d0d0d0"/></g>')
     hl = A.add([(0, "stroke-dashoffset:260"), (lock_t + 0.1, "stroke-dashoffset:260"), (lock_t + 0.45, "stroke-dashoffset:0"), (T, "stroke-dashoffset:0")])
-    ov.append(f'<g class="{A.vis([(lock_t, t1)])}"><path class="{hl}" d="M{tx - 24} {ty}H{cx - R - 60}M{tx + 24} {ty}H{cx + R + 60}'
-              f'M{tx} {ty - 24}V{cy - R - 60}M{tx} {ty + 24}V{cy + R + 60}" stroke="{YE}" stroke-opacity=".45" stroke-dasharray="260 260"/></g>')
+    ov.append(f'<g class="{A.vis([(lock_t, t1)])}"><path class="{hl}" d="M{tx - 24} {ty}H{cx - R - 40}M{tx + 24} {ty}H{cx + R + 40}'
+              f'M{tx} {ty - 24}V{cy - R - 40}M{tx} {ty + 24}V{cy + R + 40}" stroke="{YE}" stroke-opacity=".45" stroke-dasharray="260 260"/></g>')
     prev = (tx, ty)
     for k, code in enumerate(chain):
         nx_, ny_ = cpos[code]
@@ -479,8 +478,8 @@ def scene_globe(A, top, bottom):
         lw = len(s) * 6.0
         bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k == 2 else GR, cw=6.0)}'
                       f'{A.typer(CX - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
-    return (place(rings + "".join(globe_svg) + "".join(ov), cx, cy, CX, 345, 1.15)
-            + place("".join(left), 46, 248, 40, 345, 0.95) + place("".join(right), 878 + 276, 248, W - 40, 345, 0.95))
+    return (place(rings + "".join(globe_svg) + "".join(ov), cx, cy, CX, 345, 1.36)
+            + place("".join(left), 46, 248, 40, 345, 0.88) + place("".join(right), 878 + 276, 248, W - 40, 345, 0.88))
 
 
 def scene_eye(A, top, bottom):
@@ -686,7 +685,7 @@ def scene_eye(A, top, bottom):
               ("SHELLCODE x86-64", "pic · syscalls · encoders", 81), ("PRIVILEGE ESCALATION", "suid · caps · misconfig", 83),
               ("KERNEL EXPLOITATION", "uaf · race · rop", 67), ("RUST TOOLING", "zero-deps · fast · safe", 78)]
     LCW, DCW = 7.2, 5.7
-    se, ECY = 1.2, 335.0
+    se, ECY = 1.36, 335.0
     first, step, dec = t0 + 0.75, 1.6, 0.6
     tF = first + (len(skills) - 1) * step + dec + 0.5
     nodes, conns = [], []
@@ -897,7 +896,7 @@ def scene_lock(A, top, bottom):
     scan = A.add([(0, f"transform:translateY(0px)"), (t0 + 0.1, "transform:translateY(0px)"), (t0 + 0.6, f"transform:translateY({rows * RH:.0f}px)"), (T, f"transform:translateY({rows * RH:.0f}px)")])
     cover = (f'<rect class="{reveal}" x="{ax - 4:.1f}" y="{ay:.1f}" width="{cols * CW + 8:.1f}" height="{rows * RH:.1f}" fill="{BGC}"/>'
              f'<g class="{A.vis([(t0 + 0.1, t0 + 0.6)])}"><rect class="{scan}" x="{ax - 20:.1f}" y="{ay:.1f}" width="{cols * CW + 40:.1f}" height="1.5" fill="{YE}"/></g>')
-    s0, s1, lx1, ly0 = 1.25, 0.82, 215.0, 330.0
+    s0, s1, lx1, ly0 = 1.35, 0.75, 200.0, 322.0
     m0 = f"transform:translate({CX - lx * s0:.1f}px,{ly0 - ly * s0:.1f}px) scale({s0})"
     m1 = f"transform:translate({lx1 - lx * s1:.1f}px,{ly0 - ly * s1:.1f}px) scale({s1})"
     move = A.add([(0, m0), (t0 + 3.95, m0), (t0 + 4.6, m1), (T, m1)], "cubic-bezier(.6,0,.2,1)")
@@ -935,7 +934,7 @@ def scene_lock(A, top, bottom):
         lw = len(s) * 6.0
         bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k else GR, cw=6.0)}'
                       f'{A.typer(CX - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
-    return f'<g class="{move}">{"".join(ring)}{lock_svg}{cover}</g>' + place("".join(panel), 568, 249, 395, 335, 0.94)
+    return f'<g class="{move}">{"".join(ring)}{lock_svg}{cover}</g>' + place("".join(panel), 568, 249, 362, 330, 1.0)
 
 
 
