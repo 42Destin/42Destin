@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/feed-07da1164.svg" width="100%" alt="surveillance feed: global signal sweep, subject analysis and clearance check for 42destin, binary exploitation, reverse engineering, malware analysis, network forensics"/>
+<img src="assets/feed-b0f936b5.svg" width="100%" alt="surveillance feed: global signal sweep, subject analysis and clearance check for 42destin, binary exploitation, reverse engineering, malware analysis, network forensics"/>
 
 <br/>
 
