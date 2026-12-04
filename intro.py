@@ -4,16 +4,16 @@ import random
 
 import numpy as np
 
-W, H, T = 1200, 560, 24.0
+W, H, T = 1000, 660, 30.0
 FS, CW, RH = 7.2, 4.32, 7.6
 BGC, BAR = "#050505", "#0b0b0b"
 WH, GR, DG = "#f2f2f2", "#9a9a9a", "#3a3a3a"
 YE, RD = "#ffd23f", "#ff3b3b"
 MONO = "'JetBrains Mono','Fira Code','DejaVu Sans Mono',Menlo,'Lucida Console','Courier New',monospace"
 PAL = {"a": "#ececec", "b": "#a4a4a4", "c": "#5f5f5f", "d": "#2c2c2c", "w": "#ededed", "y": YE, "z": "#a07c12"}
-S1, S2, S3 = (0.0, 7.2), (7.2, 16.2), (16.2, T)
-GLITCH = (7.04, 16.04, 23.76)
-CX = 600.0
+S1, S2, S3 = (0.0, 7.2), (7.2, 22.2), (22.2, T)
+GLITCH = (7.04, 22.04, 29.76)
+CX = W / 2
 NB = " "
 esc = html.escape
 
@@ -128,6 +128,10 @@ def spans_of(seq, t0, dt):
         else:
             s.append((a, b))
     return out
+
+
+def place(body, sx, sy, dx, dy, s):
+    return f'<g transform="translate({dx - sx * s:.1f} {dy - sy * s:.1f}) scale({s})">{body}</g>'
 
 
 LAND = [
@@ -461,21 +465,22 @@ def scene_globe(A, top, bottom):
         prev = (nx_, ny_)
 
     top.append(f'<g class="{A.vis([(t0, t1)])}">{txt(104, 22, "GLOBAL SWEEP // SIGNAL TRIANGULATION", 10, GR, cw=7.2)}</g>')
-    top.append(f'<g class="{A.vis([(t0 + 0.3, lock_t)])}"><g class="blink">{txt(cx - 50, 22, "SCANNING", 10, WH, cw=7.6)}</g></g>')
+    top.append(f'<g class="{A.vis([(t0 + 0.3, lock_t)])}"><g class="blink">{txt(CX - 50, 22, "SCANNING", 10, WH, cw=7.6)}</g></g>')
     for k in range(len(chain) + 1):
         a = lock_t if k == 0 else t0 + 5.45 + (k - 1) * 0.19 + 0.26
         b = t0 + 5.45 + k * 0.19 + 0.26 if k < len(chain) else t1
         s = f"PROXY HOPS {k}/{len(chain)}"
-        top.append(f'<g class="{A.vis([(a, b)])}">{txt(cx - len(s) * 3.8, 22, s, 10, YE if k == len(chain) else WH, cw=7.6)}</g>')
+        top.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - len(s) * 3.8, 22, s, 10, YE if k == len(chain) else WH, cw=7.6)}</g>')
     top.append(f'<g class="{A.vis([(t0, t1)])}">{txt(W - 90, 22, "CAM 01", 10, GR, cw=7.2)}</g>')
     logs = [(t0 + 0.4, "> sweep :: indexing public signals"), (t0 + 2.4, "> correlating handles · repos · ctf boards"),
             (lock_t, "> signal locked :: relay 07 · origin redacted"), (t0 + 5.45, "> tracing proxy chain :: 6 hops")]
     for k, (a, s) in enumerate(logs):
         b = logs[k + 1][0] if k + 1 < len(logs) else t1
         lw = len(s) * 6.0
-        bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(cx - lw / 2, H - 13, s, 10, YE if k == 2 else GR, cw=6.0)}'
-                      f'{A.typer(cx - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
-    return "".join([rings, "".join(globe_svg), "".join(left), "".join(right), "".join(ov)])
+        bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k == 2 else GR, cw=6.0)}'
+                      f'{A.typer(CX - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
+    return (place(rings + "".join(globe_svg) + "".join(ov), cx, cy, CX, 345, 1.15)
+            + place("".join(left), 46, 248, 40, 345, 0.95) + place("".join(right), 878 + 276, 248, W - 40, 345, 0.95))
 
 
 def scene_eye(A, top, bottom):
@@ -632,7 +637,8 @@ def scene_eye(A, top, bottom):
 
     lens = lens_pts(top_, bot_)
     OPEN = [0.0, 0.14, 0.32, 0.55, 0.8, 1.0]
-    keys = [(0.0, 0), (0.1, 0), (0.42, 5), (4.3, 5), (4.4, 0), (4.47, 0), (4.62, 5), (8.4, 5), (8.7, 0), (9.0, 0)]
+    L = t1 - t0
+    keys = [(0.0, 0), (0.1, 0), (0.42, 5), (6.3, 5), (6.4, 0), (6.47, 0), (6.62, 5), (L - 0.6, 5), (L - 0.3, 0), (L, 0)]
 
     def oidx(tau):
         for (ta, ia), (tb, ib) in zip(keys, keys[1:]):
@@ -640,7 +646,7 @@ def scene_eye(A, top, bottom):
                 return int(round(ia + (ib - ia) * (tau - ta) / (tb - ta) if tb > ta else ib))
         return 0
 
-    seq = [oidx(i / 60) for i in range(int(9.0 * 60))]
+    seq = [oidx(i / 60) for i in range(int(L * 60))]
     spans = spans_of(seq, t0, 1 / 60)
     lid_svg = []
     for i, e in enumerate(OPEN):
@@ -680,30 +686,31 @@ def scene_eye(A, top, bottom):
               ("SHELLCODE x86-64", "pic · syscalls · encoders", 81), ("PRIVILEGE ESCALATION", "suid · caps · misconfig", 83),
               ("KERNEL EXPLOITATION", "uaf · race · rop", 67), ("RUST TOOLING", "zero-deps · fast · safe", 78)]
     LCW, DCW = 7.2, 5.7
-    ys = [118, 212, 306, 400]
-    first, step = t0 + 0.75, 0.88
-    tF = first + (len(skills) - 1) * step + 0.45 + 0.5
+    se, ECY = 1.2, 335.0
+    first, step, dec = t0 + 0.75, 1.6, 0.6
+    tF = first + (len(skills) - 1) * step + dec + 0.5
     nodes, conns = [], []
     gaze = [(0, "transform:translate(0px,0px)"), (first, "transform:translate(0px,0px)")]
     pupil = [(0, "transform:scale(1)")]
     prev = "0px,0px"
     glyphs = "#$%&@*+=?/\\|<>~^"
     for k, (name, tools, pct) in enumerate(skills):
-        left = k % 2 == 0
-        y = ys[k // 2]
+        up = k < 4
+        y = 74 if up else 590
         d1, d2 = f"{tools}  ::  ", f"{pct}%"
         w = max(len(name) * LCW, (len(d1) + len(d2)) * DCW)
-        x = 60 if left else 1140 - w
+        x = 40 + (k % 4) * 230 + (220 - w) / 2
         x0, y0, x1, y1 = x - 10, y - 17, x + w + 10, y + 22
         bxc, byc = (x0 + x1) / 2, (y0 + y1) / 2
         s = first + k * step
-        t1k = s + 0.45
+        t1k = s + dec
         noise = "".join(rnd.choice(glyphs) for _ in name)
+        nodes.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1 - x0:.1f}" height="{y1 - y0:.1f}" fill="{BGC}" fill-opacity=".88"/>')
         nodes.append(f'<g class="{A.vis([(t0 + 0.45, s)])}">{txt(x, y, noise, 12, DG, extra=" font-weight=\"700\"", cw=LCW)}'
                      f'{txt(x, y + 16, "-" * len(d1 + d2), 9.5, DG, cw=DCW)}</g>')
         for j in range(3):
             scr = "".join(ch if rnd.random() < 0.25 * j else rnd.choice(glyphs) for ch in name)
-            nodes.append(f'<g class="{A.vis([(s + j * 0.15, s + (j + 1) * 0.15 if j < 2 else t1k)])}">'
+            nodes.append(f'<g class="{A.vis([(s + j * 0.2, s + (j + 1) * 0.2 if j < 2 else t1k)])}">'
                          f'{txt(x, y, scr, 12, WH, extra=" font-weight=\"700\"", cw=LCW)}</g>')
         nodes.append(f'<g class="{A.vis([(t1k, t1)])}">{txt(x, y, name, 12, WH, extra=" font-weight=\"700\"", cw=LCW)}'
                      f'{txt(x, y + 16, d1, 9.5, GR, cw=DCW)}{txt(x + len(d1) * DCW, y + 16, d2, 9.5, YE, extra=" font-weight=\"700\"", cw=DCW)}'
@@ -716,17 +723,17 @@ def scene_eye(A, top, bottom):
         fl = A.add([(0, "opacity:1"), (t1k, "opacity:.15"), (t1k + 0.06, "opacity:1"), (t1k + 0.12, "opacity:.3"), (t1k + 0.18, "opacity:1"), (T, "opacity:1")], "step-end")
         nodes.append(f'<g class="{A.vis([(t1k, t1)])}"><g class="{fl}"><path d="{corners(x0, y0, x1, y1)}" stroke="{YE}" stroke-width="1.8" fill="none"/>'
                      f'{tag(x0, y0, f"MATCH {pct}%", YE)}</g></g>')
-        ang = math.atan2((byc - cy) / 118, (bxc - cx) / hw)
-        ex, ey = cx + hw * 0.98 * math.cos(ang), cy + 118 * math.sin(ang)
-        nx, ny = (x1 + 5, y + 3) if left else (x0 - 5, y + 3)
+        ang = math.atan2((byc - ECY) / (118 * se), (bxc - CX) / (hw * se))
+        ex, ey = CX + se * hw * 0.9 * math.cos(ang), ECY + se * 112 * math.sin(ang)
+        nx, ny = (bxc, y1 + 5) if up else (bxc, y0 - 16)
         ln = math.hypot(ex - nx, ey - ny)
         cn = A.add([(0, f"stroke-dashoffset:{ln:.1f}"), (t1k, f"stroke-dashoffset:{ln:.1f}"), (t1k + 0.3, "stroke-dashoffset:0"), (T, "stroke-dashoffset:0")])
         conns.append(f'<g class="{A.vis([(t1k, t1)])}"><line class="{cn}" x1="{nx:.1f}" y1="{ny:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{YE}" '
                      f'stroke-opacity=".55" stroke-dasharray="{ln:.1f} {ln:.1f}"/></g>'
                      f'<g class="{A.vis([(t1k + 0.3, t1)])}"><rect x="{ex - 2.5:.1f}" y="{ey - 2.5:.1f}" width="5" height="5" fill="{YE}"/>'
                      f'<rect x="{nx - 2:.1f}" y="{ny - 2:.1f}" width="4" height="4" fill="{YE}"/></g>')
-        gx = max(-150.0, min(150.0, (bxc - cx) * 0.33))
-        gy = max(-30.0, min(30.0, (byc - cy) * 0.22))
+        gx = max(-150.0, min(150.0, (bxc - CX) / se * 0.45))
+        gy = max(-30.0, min(30.0, (byc - ECY) / se * 0.22))
         gaze += [(s, f"transform:translate({prev})"), (s + 0.32, f"transform:translate({gx:.0f}px,{gy:.0f}px)")]
         prev = f"{gx:.0f}px,{gy:.0f}px"
         pupil += [(t1k, "transform:scale(1)"), (t1k + 0.08, "transform:scale(.8)"), (t1k + 0.5, "transform:scale(1)")]
@@ -736,26 +743,26 @@ def scene_eye(A, top, bottom):
     pp = A.add(pupil, "ease-in-out", origin=(cx, cy))
     spin = A.add([(0, "transform:rotate(0deg)"), (t0, "transform:rotate(0deg)"), (t1, f"transform:rotate({30 * (t1 - t0):.0f}deg)"),
                   (T, f"transform:rotate({30 * (t1 - t0):.0f}deg)")], origin=(cx, cy))
-    done = (f'<g class="{A.vis([(tF, t1)])}">{tag(cx - 110, cy + lb + 58, "8/8 SIGNATURES MATCHED", YE, size=10)}</g>')
+    done = (f'<g class="{A.vis([(tF, t1)])}">{tag(CX - 76, ECY + se * (lb + 50), "8/8 SIGNATURES MATCHED", YE, size=10)}</g>')
 
     for k in range(len(skills) + 1):
-        a = t0 + 0.3 if k == 0 else first + (k - 1) * step + 0.45
-        b = first + k * step + 0.45 if k < len(skills) else tF
+        a = t0 + 0.3 if k == 0 else first + (k - 1) * step + dec
+        b = first + k * step + dec if k < len(skills) else tF
         s = f"SIGNATURES {k}/{len(skills)}"
-        top.append(f'<g class="{A.vis([(a, b)])}">{txt(cx - len(s) * 3.8, 22, s, 10, WH, cw=7.6)}</g>')
-    top.append(f'<g class="{A.vis([(tF, t1)])}"><g class="blink">{txt(cx - 62, 22, "PROFILE COMPILED", 10, YE, extra=" font-weight=\"700\"", cw=7.8)}</g></g>')
+        top.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - len(s) * 3.8, 22, s, 10, WH, cw=7.6)}</g>')
+    top.append(f'<g class="{A.vis([(tF, t1)])}"><g class="blink">{txt(CX - 62, 22, "PROFILE COMPILED", 10, YE, extra=" font-weight=\"700\"", cw=7.8)}</g></g>')
     top.append(f'<g class="{A.vis([(t0, t1)])}">{txt(104, 22, "OBSERVATION // SUBJECT ANALYSIS", 10, GR, cw=7.2)}</g>')
     top.append(f'<g class="{A.vis([(t0, t1)])}">{txt(W - 90, 22, "CAM 07", 10, GR, cw=7.2)}</g>')
     logs = [(first + k * step, f"> isolating signal :: {n.lower()}") for k, (n, _, _) in enumerate(skills)] + [(tF, "> profile compiled :: 8/8 matches")]
     for k, (a, s) in enumerate(logs):
         b = logs[k + 1][0] if k + 1 < len(logs) else t1
         lw = len(s) * 6.0
-        bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(cx - lw / 2, H - 13, s, 10, YE if k == len(skills) else GR, cw=6.0)}'
-                      f'{A.typer(cx - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
+        bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k == len(skills) else GR, cw=6.0)}'
+                      f'{A.typer(CX - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
 
     lid_id = A.uid()
     A.defs.append(f'<clipPath id="{lid_id}"><path d="{lens}"/></clipPath>')
-    return (f'<g fill="#6b6b6b">{art(gx0, gy0, outer, outer_cl)}</g>'
+    return (place(f'<g fill="#6b6b6b">{art(gx0, gy0, outer, outer_cl)}</g>'
             f'<g clip-path="url(#{lid_id})"><path d="{lens}" fill="#0b0b0b"/><g fill="#d4d4d4">{art(gx0, gy0, scl, outer_cl)}</g>'
             f'<g class="{gz}"><circle cx="{cx}" cy="{cy}" r="{Ri + 1}" fill="#020202"/>{iris_svg}'
             f'<circle class="{pp}" cx="{cx}" cy="{cy}" r="{Ri * 0.33:.1f}" fill="#000"/>'
@@ -765,7 +772,7 @@ def scene_eye(A, top, bottom):
             f'<circle cx="{cx + Ri * 0.22:.1f}" cy="{cy + Ri * 0.2:.1f}" r="2" fill="#fff" fill-opacity=".7"/>'
             f'<g class="{spin}"><circle cx="{cx}" cy="{cy}" r="{Ri + 9}" fill="none" stroke="{WH}" stroke-opacity=".45" stroke-dasharray="3 9"/></g>'
             f'<path d="M{cx - Ri - 20} {cy}h12M{cx + Ri + 8} {cy}h12M{cx} {cy - Ri - 20}v12M{cx} {cy + Ri + 8}v12" stroke="{YE}" stroke-width="1.5"/></g></g>'
-            + "".join(lid_svg) + "".join(conns) + "".join(nodes) + done)
+            + "".join(lid_svg), cx, cy, CX, ECY, se) + "".join(conns) + "".join(nodes) + done)
 
 
 def lock_sdf(P, lift):
@@ -890,8 +897,10 @@ def scene_lock(A, top, bottom):
     scan = A.add([(0, f"transform:translateY(0px)"), (t0 + 0.1, "transform:translateY(0px)"), (t0 + 0.6, f"transform:translateY({rows * RH:.0f}px)"), (T, f"transform:translateY({rows * RH:.0f}px)")])
     cover = (f'<rect class="{reveal}" x="{ax - 4:.1f}" y="{ay:.1f}" width="{cols * CW + 8:.1f}" height="{rows * RH:.1f}" fill="{BGC}"/>'
              f'<g class="{A.vis([(t0 + 0.1, t0 + 0.6)])}"><rect class="{scan}" x="{ax - 20:.1f}" y="{ay:.1f}" width="{cols * CW + 40:.1f}" height="1.5" fill="{YE}"/></g>')
-    move = A.add([(0, "transform:translateX(0px)"), (t0 + 3.95, "transform:translateX(0px)"), (t0 + 4.6, "transform:translateX(-262px)"), (T, "transform:translateX(-262px)")],
-                 "cubic-bezier(.6,0,.2,1)")
+    s0, s1, lx1, ly0 = 1.25, 0.82, 215.0, 330.0
+    m0 = f"transform:translate({CX - lx * s0:.1f}px,{ly0 - ly * s0:.1f}px) scale({s0})"
+    m1 = f"transform:translate({lx1 - lx * s1:.1f}px,{ly0 - ly * s1:.1f}px) scale({s1})"
+    move = A.add([(0, m0), (t0 + 3.95, m0), (t0 + 4.6, m1), (T, m1)], "cubic-bezier(.6,0,.2,1)")
 
     px0, py0 = 590, 128
     panel = []
@@ -926,7 +935,7 @@ def scene_lock(A, top, bottom):
         lw = len(s) * 6.0
         bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k else GR, cw=6.0)}'
                       f'{A.typer(CX - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
-    return f'<g class="{move}">{"".join(ring)}{lock_svg}{cover}</g>{"".join(panel)}'
+    return f'<g class="{move}">{"".join(ring)}{lock_svg}{cover}</g>' + place("".join(panel), 568, 249, 395, 335, 0.94)
 
 
 
@@ -963,12 +972,12 @@ def build():
 
     cascade = []
     for i, x in enumerate([10, 22, W - 34, W - 22]):
-        lines = [f"{rnd.randint(0, 255):02X}" for _ in range(60)]
+        lines = [f"{rnd.randint(0, 255):02X}" for _ in range(72)]
         tsp = "".join(f'<tspan x="{x}" dy="9">{v}</tspan>' for v in lines + lines)
         dur = rnd.uniform(9, 16)
         name = A.uid()
         A.css.append(f".{name}{{animation:{name} {dur:.1f}s linear infinite;animation-delay:-{rnd.uniform(0, dur):.1f}s}}"
-                     f"@keyframes {name}{{to{{transform:translateY(-540px)}}}}")
+                     f"@keyframes {name}{{to{{transform:translateY(-648px)}}}}")
         cascade.append(f'<g class="{name}"><text y="40" font-size="7" fill="#262626">{tsp}</text></g>')
     ec = A.uid()
     A.defs.append(f'<clipPath id="{ec}"><rect x="0" y="40" width="40" height="{H - 76}"/><rect x="{W - 40}" y="40" width="40" height="{H - 76}"/></clipPath>')
