@@ -478,8 +478,8 @@ def scene_globe(A, top, bottom):
         lw = len(s) * 6.0
         bottom.append(f'<g class="{A.vis([(a, b)])}">{txt(CX - lw / 2, H - 13, s, 10, YE if k == 2 else GR, cw=6.0)}'
                       f'{A.typer(CX - lw / 2, H - 13, len(s), 6.0, a, 0.4, BAR, 16)}</g>')
-    return (place(rings + "".join(globe_svg) + "".join(ov), cx, cy, CX, 345, 1.36)
-            + place("".join(left), 46, 248, 40, 345, 0.88) + place("".join(right), 878 + 276, 248, W - 40, 345, 0.88))
+    return (place(rings + "".join(globe_svg) + "".join(ov), cx, cy, CX, 345, 1.15)
+            + place("".join(left), 46, 248, 36, 345, 1.02) + place("".join(right), 878 + 276, 248, W - 36, 345, 1.02))
 
 
 def scene_eye(A, top, bottom):
@@ -684,8 +684,8 @@ def scene_eye(A, top, bottom):
               ("MALWARE ANALYSIS", "yara · volatility · sandbox", 86), ("NETWORK FORENSICS", "pcap · wireshark · zeek", 84),
               ("SHELLCODE x86-64", "pic · syscalls · encoders", 81), ("PRIVILEGE ESCALATION", "suid · caps · misconfig", 83),
               ("KERNEL EXPLOITATION", "uaf · race · rop", 67), ("RUST TOOLING", "zero-deps · fast · safe", 78)]
-    LCW, DCW = 7.2, 5.7
-    se, ECY = 1.36, 335.0
+    LCW, DCW = 7.9, 6.0
+    se, ECY = 1.2, 335.0
     first, step, dec = t0 + 0.75, 1.6, 0.6
     tF = first + (len(skills) - 1) * step + dec + 0.5
     nodes, conns = [], []
@@ -698,21 +698,21 @@ def scene_eye(A, top, bottom):
         y = 74 if up else 590
         d1, d2 = f"{tools}  ::  ", f"{pct}%"
         w = max(len(name) * LCW, (len(d1) + len(d2)) * DCW)
-        x = 40 + (k % 4) * 230 + (220 - w) / 2
+        x = 32 + (k % 4) * 234 + (234 - w) / 2
         x0, y0, x1, y1 = x - 10, y - 17, x + w + 10, y + 22
         bxc, byc = (x0 + x1) / 2, (y0 + y1) / 2
         s = first + k * step
         t1k = s + dec
         noise = "".join(rnd.choice(glyphs) for _ in name)
         nodes.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1 - x0:.1f}" height="{y1 - y0:.1f}" fill="{BGC}" fill-opacity=".88"/>')
-        nodes.append(f'<g class="{A.vis([(t0 + 0.45, s)])}">{txt(x, y, noise, 12, DG, extra=" font-weight=\"700\"", cw=LCW)}'
-                     f'{txt(x, y + 16, "-" * len(d1 + d2), 9.5, DG, cw=DCW)}</g>')
+        nodes.append(f'<g class="{A.vis([(t0 + 0.45, s)])}">{txt(x, y, noise, 13, DG, extra=" font-weight=\"700\"", cw=LCW)}'
+                     f'{txt(x, y + 16, "-" * len(d1 + d2), 10, DG, cw=DCW)}</g>')
         for j in range(3):
             scr = "".join(ch if rnd.random() < 0.25 * j else rnd.choice(glyphs) for ch in name)
             nodes.append(f'<g class="{A.vis([(s + j * 0.2, s + (j + 1) * 0.2 if j < 2 else t1k)])}">'
-                         f'{txt(x, y, scr, 12, WH, extra=" font-weight=\"700\"", cw=LCW)}</g>')
-        nodes.append(f'<g class="{A.vis([(t1k, t1)])}">{txt(x, y, name, 12, WH, extra=" font-weight=\"700\"", cw=LCW)}'
-                     f'{txt(x, y + 16, d1, 9.5, GR, cw=DCW)}{txt(x + len(d1) * DCW, y + 16, d2, 9.5, YE, extra=" font-weight=\"700\"", cw=DCW)}'
+                         f'{txt(x, y, scr, 13, WH, extra=" font-weight=\"700\"", cw=LCW)}</g>')
+        nodes.append(f'<g class="{A.vis([(t1k, t1)])}">{txt(x, y, name, 13, WH, extra=" font-weight=\"700\"", cw=LCW)}'
+                     f'{txt(x, y + 16, d1, 10, GR, cw=DCW)}{txt(x + len(d1) * DCW, y + 16, d2, 10, YE, extra=" font-weight=\"700\"", cw=DCW)}'
                      f'{A.typer(x, y + 16, len(d1 + d2), DCW, t1k, 0.4)}</g>')
         snap = A.add([(0, "transform:scale(1)"), (s, "transform:scale(1.35)"), (s + 0.16, "transform:scale(1)"), (T, "transform:scale(1)")],
                      "ease-out", (bxc, byc))
@@ -896,7 +896,7 @@ def scene_lock(A, top, bottom):
     scan = A.add([(0, f"transform:translateY(0px)"), (t0 + 0.1, "transform:translateY(0px)"), (t0 + 0.6, f"transform:translateY({rows * RH:.0f}px)"), (T, f"transform:translateY({rows * RH:.0f}px)")])
     cover = (f'<rect class="{reveal}" x="{ax - 4:.1f}" y="{ay:.1f}" width="{cols * CW + 8:.1f}" height="{rows * RH:.1f}" fill="{BGC}"/>'
              f'<g class="{A.vis([(t0 + 0.1, t0 + 0.6)])}"><rect class="{scan}" x="{ax - 20:.1f}" y="{ay:.1f}" width="{cols * CW + 40:.1f}" height="1.5" fill="{YE}"/></g>')
-    s0, s1, lx1, ly0 = 1.35, 0.75, 200.0, 322.0
+    s0, s1, lx1, ly0 = 1.25, 0.75, 200.0, 330.0
     m0 = f"transform:translate({CX - lx * s0:.1f}px,{ly0 - ly * s0:.1f}px) scale({s0})"
     m1 = f"transform:translate({lx1 - lx * s1:.1f}px,{ly0 - ly * s1:.1f}px) scale({s1})"
     move = A.add([(0, m0), (t0 + 3.95, m0), (t0 + 4.6, m1), (T, m1)], "cubic-bezier(.6,0,.2,1)")
